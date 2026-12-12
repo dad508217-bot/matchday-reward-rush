@@ -28,3 +28,11 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- App state (wallet, tickets, settings) lives in the zustand store `src/lib/store.ts`, persisted on the device with `skipHydration` and rehydrated in `useEngine`. Why: the owner chose on-device accounts for now; SSR must render defaults.
+- Money and betting rules (limits, odds boost, bonus tiers, promo codes) are pure functions/constants in `src/lib/rules.ts`, covered by `src/test/rules.test.ts`. Why: one place to change a rule and test it.
+- Match data, market pricing and settlement (`judge`) are in `src/lib/data.ts`; the live clock and ticket settlement are in `src/lib/engine.ts`. No `Math.random()` or `Date` at module scope or in render. Why: Workers and hydration.
+- Shared UI is in `src/components/app/ui.tsx`; inner pages use `<Page title>` (Back button + balance), tab pages use `<TopBar />`. Full-screen games use `GameShell`. Why: every inner screen must have the Back button.
+- Game animation frames write a `--p` CSS variable and text via refs, moving elements only with transforms. Why: 60fps on phones.
+- UI text goes through `useT()`; add Amharic strings to the dictionary in `src/lib/i18n.ts`.

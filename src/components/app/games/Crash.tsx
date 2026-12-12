@@ -19,7 +19,7 @@ function Scene({ kind, phase }: { kind: Kind; phase: Phase }) {
       <div className="absolute inset-0 overflow-hidden bg-linear-to-b from-sky to-surface">
         <div className="absolute inset-x-0 bottom-0 h-[16%] bg-clay/60" />
         <div className="gpu absolute left-[8%] top-[18%] w-[46%] origin-[50%_66%] transition-transform duration-500"
-          style={{ transform: phase === "wait" ? "rotate(0deg)" : phase === "crash" ? "rotate(80deg)" : "rotate(calc(18deg + var(--p) * 34deg))" }}>
+          style={{ transform: phase === "wait" ? "rotate(0deg)" : phase === "crash" ? "rotate(80deg)" : "rotate(calc(28deg + var(--p) * 30deg))" }}>
           <svg viewBox="0 0 120 140" className="w-full drop-shadow-2xl" aria-hidden>
             <ellipse cx="58" cy="130" rx="26" ry="6" className="fill-clay" />
             <path d="M28 74 Q2 58 30 38" className="stroke-clay" strokeWidth="8" fill="none" strokeLinecap="round" />
@@ -31,7 +31,7 @@ function Scene({ kind, phase }: { kind: Kind; phase: Phase }) {
             <path d="M34 80 l6 6 6-6 6 6 6-6 6 6 6-6 6 6 6-6" className="stroke-gold" strokeWidth="1.5" fill="none" opacity=".7" />
           </svg>
         </div>
-        <div className={cn("absolute left-[57%] top-[36%] h-[38%] w-1.5 origin-top rounded-full bg-coffee transition-transform duration-300", fly ? "scale-y-100" : "scale-y-0")} />
+        <div className={cn("absolute bottom-[16%] left-[58%] top-[27%] w-1.5 origin-top rounded-full bg-coffee transition-transform duration-300", fly ? "scale-y-100" : "scale-y-0")} />
         <div className="absolute bottom-[10%] left-[46%] w-[26%]">
           {fly && [0, 1, 2].map((i) => <span key={i} className="anim-steam absolute -top-6 block h-6 w-2 rounded-full bg-foreground/50 blur-[2px]" style={{ left: `${28 + i * 20}%`, animationDelay: `${i * 0.5}s` }} />)}
           <div className="relative mx-auto h-16 w-full overflow-hidden rounded-b-[45%] border-2 border-gold bg-foreground">
