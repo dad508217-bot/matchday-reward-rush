@@ -10,33 +10,258 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AgentRouteImport } from './routes/agent'
+import { Route as CasinoRouteImport } from './routes/casino'
+import { Route as GuideRouteImport } from './routes/guide'
+import { Route as JackpotRouteImport } from './routes/jackpot'
+import { Route as LiveRouteImport } from './routes/live'
+import { Route as MenuRouteImport } from './routes/menu'
+import { Route as MyBetsRouteImport } from './routes/my-bets'
+import { Route as ReferRouteImport } from './routes/refer'
+import { Route as RewardsRouteImport } from './routes/rewards'
+import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as SupportRouteImport } from './routes/support'
+import { Route as VirtualsRouteImport } from './routes/virtuals'
+import { Route as WalletRouteImport } from './routes/wallet'
+import { Route as ClubIdRouteImport } from './routes/club.$id'
+import { Route as GameIdRouteImport } from './routes/game.$id'
+import { Route as InfoSlugRouteImport } from './routes/info.$slug'
+import { Route as MatchIdRouteImport } from './routes/match.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AgentRoute = AgentRouteImport.update({
+  id: '/agent',
+  path: '/agent',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CasinoRoute = CasinoRouteImport.update({
+  id: '/casino',
+  path: '/casino',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GuideRoute = GuideRouteImport.update({
+  id: '/guide',
+  path: '/guide',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JackpotRoute = JackpotRouteImport.update({
+  id: '/jackpot',
+  path: '/jackpot',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LiveRoute = LiveRouteImport.update({
+  id: '/live',
+  path: '/live',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MenuRoute = MenuRouteImport.update({
+  id: '/menu',
+  path: '/menu',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MyBetsRoute = MyBetsRouteImport.update({
+  id: '/my-bets',
+  path: '/my-bets',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReferRoute = ReferRouteImport.update({
+  id: '/refer',
+  path: '/refer',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RewardsRoute = RewardsRouteImport.update({
+  id: '/rewards',
+  path: '/rewards',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SupportRoute = SupportRouteImport.update({
+  id: '/support',
+  path: '/support',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VirtualsRoute = VirtualsRouteImport.update({
+  id: '/virtuals',
+  path: '/virtuals',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WalletRoute = WalletRouteImport.update({
+  id: '/wallet',
+  path: '/wallet',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ClubIdRoute = ClubIdRouteImport.update({
+  id: '/club/$id',
+  path: '/club/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GameIdRoute = GameIdRouteImport.update({
+  id: '/game/$id',
+  path: '/game/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InfoSlugRoute = InfoSlugRouteImport.update({
+  id: '/info/$slug',
+  path: '/info/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MatchIdRoute = MatchIdRouteImport.update({
+  id: '/match/$id',
+  path: '/match/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/agent': typeof AgentRoute
+  '/casino': typeof CasinoRoute
+  '/guide': typeof GuideRoute
+  '/jackpot': typeof JackpotRoute
+  '/live': typeof LiveRoute
+  '/menu': typeof MenuRoute
+  '/my-bets': typeof MyBetsRoute
+  '/refer': typeof ReferRoute
+  '/rewards': typeof RewardsRoute
+  '/settings': typeof SettingsRoute
+  '/support': typeof SupportRoute
+  '/virtuals': typeof VirtualsRoute
+  '/wallet': typeof WalletRoute
+  '/club/$id': typeof ClubIdRoute
+  '/game/$id': typeof GameIdRoute
+  '/info/$slug': typeof InfoSlugRoute
+  '/match/$id': typeof MatchIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/agent': typeof AgentRoute
+  '/casino': typeof CasinoRoute
+  '/guide': typeof GuideRoute
+  '/jackpot': typeof JackpotRoute
+  '/live': typeof LiveRoute
+  '/menu': typeof MenuRoute
+  '/my-bets': typeof MyBetsRoute
+  '/refer': typeof ReferRoute
+  '/rewards': typeof RewardsRoute
+  '/settings': typeof SettingsRoute
+  '/support': typeof SupportRoute
+  '/virtuals': typeof VirtualsRoute
+  '/wallet': typeof WalletRoute
+  '/club/$id': typeof ClubIdRoute
+  '/game/$id': typeof GameIdRoute
+  '/info/$slug': typeof InfoSlugRoute
+  '/match/$id': typeof MatchIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/agent': typeof AgentRoute
+  '/casino': typeof CasinoRoute
+  '/guide': typeof GuideRoute
+  '/jackpot': typeof JackpotRoute
+  '/live': typeof LiveRoute
+  '/menu': typeof MenuRoute
+  '/my-bets': typeof MyBetsRoute
+  '/refer': typeof ReferRoute
+  '/rewards': typeof RewardsRoute
+  '/settings': typeof SettingsRoute
+  '/support': typeof SupportRoute
+  '/virtuals': typeof VirtualsRoute
+  '/wallet': typeof WalletRoute
+  '/club/$id': typeof ClubIdRoute
+  '/game/$id': typeof GameIdRoute
+  '/info/$slug': typeof InfoSlugRoute
+  '/match/$id': typeof MatchIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/agent'
+    | '/casino'
+    | '/guide'
+    | '/jackpot'
+    | '/live'
+    | '/menu'
+    | '/my-bets'
+    | '/refer'
+    | '/rewards'
+    | '/settings'
+    | '/support'
+    | '/virtuals'
+    | '/wallet'
+    | '/club/$id'
+    | '/game/$id'
+    | '/info/$slug'
+    | '/match/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/agent'
+    | '/casino'
+    | '/guide'
+    | '/jackpot'
+    | '/live'
+    | '/menu'
+    | '/my-bets'
+    | '/refer'
+    | '/rewards'
+    | '/settings'
+    | '/support'
+    | '/virtuals'
+    | '/wallet'
+    | '/club/$id'
+    | '/game/$id'
+    | '/info/$slug'
+    | '/match/$id'
+  id:
+    | '__root__'
+    | '/'
+    | '/agent'
+    | '/casino'
+    | '/guide'
+    | '/jackpot'
+    | '/live'
+    | '/menu'
+    | '/my-bets'
+    | '/refer'
+    | '/rewards'
+    | '/settings'
+    | '/support'
+    | '/virtuals'
+    | '/wallet'
+    | '/club/$id'
+    | '/game/$id'
+    | '/info/$slug'
+    | '/match/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AgentRoute: typeof AgentRoute
+  CasinoRoute: typeof CasinoRoute
+  GuideRoute: typeof GuideRoute
+  JackpotRoute: typeof JackpotRoute
+  LiveRoute: typeof LiveRoute
+  MenuRoute: typeof MenuRoute
+  MyBetsRoute: typeof MyBetsRoute
+  ReferRoute: typeof ReferRoute
+  RewardsRoute: typeof RewardsRoute
+  SettingsRoute: typeof SettingsRoute
+  SupportRoute: typeof SupportRoute
+  VirtualsRoute: typeof VirtualsRoute
+  WalletRoute: typeof WalletRoute
+  ClubIdRoute: typeof ClubIdRoute
+  GameIdRoute: typeof GameIdRoute
+  InfoSlugRoute: typeof InfoSlugRoute
+  MatchIdRoute: typeof MatchIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +273,147 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/agent': {
+      id: '/agent'
+      path: '/agent'
+      fullPath: '/agent'
+      preLoaderRoute: typeof AgentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/casino': {
+      id: '/casino'
+      path: '/casino'
+      fullPath: '/casino'
+      preLoaderRoute: typeof CasinoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guide': {
+      id: '/guide'
+      path: '/guide'
+      fullPath: '/guide'
+      preLoaderRoute: typeof GuideRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/jackpot': {
+      id: '/jackpot'
+      path: '/jackpot'
+      fullPath: '/jackpot'
+      preLoaderRoute: typeof JackpotRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/live': {
+      id: '/live'
+      path: '/live'
+      fullPath: '/live'
+      preLoaderRoute: typeof LiveRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/menu': {
+      id: '/menu'
+      path: '/menu'
+      fullPath: '/menu'
+      preLoaderRoute: typeof MenuRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/my-bets': {
+      id: '/my-bets'
+      path: '/my-bets'
+      fullPath: '/my-bets'
+      preLoaderRoute: typeof MyBetsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/refer': {
+      id: '/refer'
+      path: '/refer'
+      fullPath: '/refer'
+      preLoaderRoute: typeof ReferRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/rewards': {
+      id: '/rewards'
+      path: '/rewards'
+      fullPath: '/rewards'
+      preLoaderRoute: typeof RewardsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/support': {
+      id: '/support'
+      path: '/support'
+      fullPath: '/support'
+      preLoaderRoute: typeof SupportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/virtuals': {
+      id: '/virtuals'
+      path: '/virtuals'
+      fullPath: '/virtuals'
+      preLoaderRoute: typeof VirtualsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/wallet': {
+      id: '/wallet'
+      path: '/wallet'
+      fullPath: '/wallet'
+      preLoaderRoute: typeof WalletRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/club/$id': {
+      id: '/club/$id'
+      path: '/club/$id'
+      fullPath: '/club/$id'
+      preLoaderRoute: typeof ClubIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/game/$id': {
+      id: '/game/$id'
+      path: '/game/$id'
+      fullPath: '/game/$id'
+      preLoaderRoute: typeof GameIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/info/$slug': {
+      id: '/info/$slug'
+      path: '/info/$slug'
+      fullPath: '/info/$slug'
+      preLoaderRoute: typeof InfoSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/match/$id': {
+      id: '/match/$id'
+      path: '/match/$id'
+      fullPath: '/match/$id'
+      preLoaderRoute: typeof MatchIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AgentRoute: AgentRoute,
+  CasinoRoute: CasinoRoute,
+  GuideRoute: GuideRoute,
+  JackpotRoute: JackpotRoute,
+  LiveRoute: LiveRoute,
+  MenuRoute: MenuRoute,
+  MyBetsRoute: MyBetsRoute,
+  ReferRoute: ReferRoute,
+  RewardsRoute: RewardsRoute,
+  SettingsRoute: SettingsRoute,
+  SupportRoute: SupportRoute,
+  VirtualsRoute: VirtualsRoute,
+  WalletRoute: WalletRoute,
+  ClubIdRoute: ClubIdRoute,
+  GameIdRoute: GameIdRoute,
+  InfoSlugRoute: InfoSlugRoute,
+  MatchIdRoute: MatchIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
