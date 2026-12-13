@@ -52,7 +52,7 @@ function Wheel() {
         <div className="gpu relative aspect-square w-full rounded-full border-4 border-gold shadow-gold" style={{ transform: `rotate(${rot}deg)`, transition: "transform 4s cubic-bezier(0.15,0.85,0.2,1)", background: "conic-gradient(var(--primary) 0 45deg, var(--secondary) 0 90deg, var(--gold) 0 135deg, var(--secondary) 0 180deg, var(--primary) 0 225deg, var(--gold) 0 270deg, var(--secondary) 0 315deg, var(--muted) 0)" }}>
           {PRIZES.map((p, i) => (
             <span key={i} className="absolute left-1/2 top-1/2 block h-1/2 w-10 origin-top -translate-x-1/2 text-center text-xs font-black" style={{ transform: `rotate(${i * 45 + 22.5 + 180}deg)` }}>
-              <span className={cn("absolute bottom-3 left-0 block w-full rotate-180", i % 2 === 1 || i === 7 ? "text-foreground" : "text-primary-foreground")}>{p.fb ? `${p.fb} ETB` : `${p.fs}× Spin`}</span>
+              <span className={cn("absolute bottom-3 left-0 block w-full rotate-180", [1, 3, 6, 7].includes(i) ? "text-foreground" : "text-primary-foreground")}>{p.fb ? `${p.fb} ETB` : `${p.fs}× Spin`}</span>
             </span>
           ))}
         </div>

@@ -26,7 +26,7 @@ function Support() {
   const [msgs, setMsgs] = useState([{ me: false, text: "ሰላም! Welcome to 4-3-3 BET support. How can we help you today? በአማርኛ ወይም በእንግሊዝኛ መጻፍ ይችላሉ።" }]);
   const [text, setText] = useState("");
   const end = useRef<HTMLDivElement>(null);
-  useEffect(() => end.current?.scrollIntoView({ block: "end" }), [msgs]);
+  useEffect(() => { end.current?.scrollIntoView({ block: "end" }); }, [msgs]);
   const send = (raw: string) => {
     const q = raw.trim();
     if (!q) return;
