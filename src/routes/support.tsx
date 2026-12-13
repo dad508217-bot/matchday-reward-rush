@@ -12,7 +12,7 @@ export const Route = createFileRoute("/support")({
 });
 
 const RULES: [RegExp, string, string][] = [
-  [/deposit|ማስገባት|አስገባ|ገቢ/i, "Deposits are instant with Telebirr, CBE Birr, Chapa or Amole. Minimum 100 ETB, maximum 10,000 ETB per deposit. Open Wallet → Deposit.", "ገንዘብ በቴሌብር፣ ሲቢኢ ብር፣ ቻፓ ወይም አሞሌ ወዲያውኑ ይገባል። ዝቅተኛው 100 ብር፣ ከፍተኛው 10,000 ብር ነው። ቦርሳ → ገንዘብ አስገባ ይክፈቱ።"],
+  [/deposit|ማስገባት|አስገባ|ገቢ/i, "Deposits are instant with Telebirr, CBE Birr, Chapa, Amole or M-Pesa. Minimum 100 ETB, maximum 10,000 ETB per deposit. Open Wallet → Deposit.", "ገንዘብ በቴሌብር፣ ሲቢኢ ብር፣ ቻፓ፣ አሞሌ ወይም ኤም-ፔሳ ወዲያውኑ ይገባል። ዝቅተኛው 100 ብር፣ ከፍተኛው 10,000 ብር ነው። ቦርሳ → ገንዘብ አስገባ ይክፈቱ።"],
   [/withdraw|ማውጣት|አውጣ|ወጪ/i, "Withdrawals are from 500 ETB up to 250,000 ETB. Open Wallet → Withdraw and choose your method.", "ገንዘብ ማውጣት ከ500 ብር እስከ 250,000 ብር ነው። ቦርሳ → ገንዘብ አውጣ ይክፈቱ።"],
   [/bonus|promo|code|ቦነስ|ኮድ/i, "Enter a promo code such as 433WIN in Wallet → Promo Code to get Free Bet credits. Multi-bets also earn +10% to +100% bonus.", "እንደ 433WIN ያለ የፕሮሞ ኮድ በቦርሳ → የፕሮሞ ኮድ ያስገቡ እና ነፃ ውርርድ ያግኙ።"],
   [/cash ?out|ticket|ቲኬት/i, "Open My Bets to see your tickets. Open tickets show a green CASH OUT button, and you can check any ticket by its ID.", "ቲኬቶችዎን በ'ውርርዶቼ' ያገኛሉ። ክፍት ቲኬት ላይ አረንጓዴ 'ገንዘብ አውጣ' ቁልፍ አለ።"],

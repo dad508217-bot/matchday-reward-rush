@@ -7,7 +7,7 @@ const PAGES: Record<string, { title: string; desc: string; body: [string, string
     ["Eligibility", "You must be 18 years or older and resident in Ethiopia to open an account. One account per person and phone number."],
     ["Bets", "A bet is accepted once a Ticket ID is issued. Accepted bets cannot be cancelled, but open tickets may be settled early with Cash Out where offered."],
     ["Odds & bonuses", "Odds can change until a bet is accepted. Multi-Bet Bonuses, Free Bets and promo codes are credited under the rules shown at the time of the offer. Free Bet stakes are not returned with winnings."],
-    ["Payments", "Deposits: minimum 100 ETB, maximum 10,000 ETB. Withdrawals: minimum 500 ETB, maximum 250,000 ETB. Supported methods are Telebirr, CBE Birr, Chapa and Amole."],
+    ["Payments", "Deposits: minimum 100 ETB, maximum 10,000 ETB. Withdrawals: minimum 500 ETB, maximum 250,000 ETB. Supported methods are Telebirr, CBE Birr, Chapa, Amole and M-Pesa."],
     ["Fair play", "Accounts involved in fraud, multiple accounts or abuse of promotions may be suspended and winnings voided."],
   ] },
   privacy: { title: "Privacy Policy", desc: "How 4-3-3 BET handles your phone number, account and betting data.", body: [
@@ -16,7 +16,7 @@ const PAGES: Record<string, { title: string; desc: string; body: [string, string
     ["Your choices", "You can change your PIN, set a daily stake limit, or ask support to close your account at any time."],
   ] },
   faq: { title: "FAQ", desc: "Answers about deposits, withdrawals, bets, cash out, booking codes and games on 4-3-3 BET.", body: [
-    ["How do I deposit?", "Open Wallet → Deposit, pick Telebirr, CBE Birr, Chapa or Amole and enter 100 to 10,000 ETB."],
+    ["How do I deposit?", "Open Wallet → Deposit, pick Telebirr, CBE Birr, Chapa, Amole or M-Pesa and enter 100 to 10,000 ETB."],
     ["How long do withdrawals take?", "Withdrawals from 500 to 250,000 ETB are sent to your chosen method after confirmation."],
     ["What is a booking code?", "A code like #433-892 that saves a bet slip. Share it, or enter one in the Bet Slip to load the same selections."],
     ["What is the Multi-Bet Bonus?", "Extra winnings on multi-bets: +10% for 3+, +25% for 5+, +50% for 7+ and +100% for 10+ selections."],

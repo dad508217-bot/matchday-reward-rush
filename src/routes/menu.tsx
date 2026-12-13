@@ -61,7 +61,7 @@ function Menu() {
             <Link key={slug} to="/info/$slug" params={{ slug }} className={row}><span className="flex-1">{t(label)}{slug === "responsible" ? " (18+)" : ""}</span><ChevronRight className="size-4 text-muted-foreground" /></Link>
           ))}
         </nav>
-        <p className="text-center text-xs text-muted-foreground">18+ · Play responsibly · 4-3-3 BET</p>
+        <p className="text-center text-xs text-muted-foreground">18+ · Play responsibly · 4-3-3 BET<br />© 2026 KT PLC · Developed by KT PLC</p>
       </main>
     </div>
   );

@@ -50,7 +50,7 @@ function Agent() {
           <div><label htmlFor="ag-phone" className="mb-1 block text-sm text-muted-foreground">Phone (+251)</label><input id="ag-phone" inputMode="numeric" maxLength={9} placeholder="9XX XXX XXX" value={phone} onChange={(e) => setPhone(e.target.value.replace(/\D/g, ""))} className={inputCls} /></div>
           <div><label htmlFor="ag-city" className="mb-1 block text-sm text-muted-foreground">City / Sub-city</label><input id="ag-city" value={city} onChange={(e) => setCity(e.target.value)} className={inputCls} /></div>
           <div className="grid grid-cols-2 gap-2">
-            {METHODS.map((m) => <button key={m} type="button" aria-pressed={method === m} onClick={() => setMethod(m)} className={cn("tap h-12 rounded-lg border text-sm font-bold", method === m ? "border-primary bg-primary/15 text-primary" : "bg-surface")}>{m}</button>)}
+            {METHODS.map((m) => <button key={m} type="button" aria-pressed={method === m} onClick={() => setMethod(m)} className={cn("tap h-12 rounded-lg border text-sm font-bold last:odd:col-span-2", method === m ? "border-primary bg-primary/15 text-primary" : "bg-surface")}>{m}</button>)}
           </div>
           {err && <p role="alert" className="text-sm text-destructive">{err}</p>}
           <button type="button" onClick={submit} className={btnGold + " w-full"}>Pay {AGENT_FEE.toLocaleString("en-US")} ETB &amp; register</button>

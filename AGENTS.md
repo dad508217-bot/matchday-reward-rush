@@ -36,3 +36,4 @@ use the editor.
 - Shared UI is in `src/components/app/ui.tsx`; inner pages use `<Page title>` (Back button + balance), tab pages use `<TopBar />`. Full-screen games use `GameShell`. Why: every inner screen must have the Back button.
 - Game animation frames write a `--p` CSS variable and text via refs, moving elements only with transforms. Why: 60fps on phones.
 - UI text goes through `useT()`; add Amharic strings to the dictionary in `src/lib/i18n.ts`.
+- The home route's share image is the CDN asset `src/assets/og-share.jpg.asset.json`, made absolute with `getRequestOrigin` (`src/lib/origin.functions.ts`) in its loader. Why: link previews need a full https URL and hosts must not be hardcoded.

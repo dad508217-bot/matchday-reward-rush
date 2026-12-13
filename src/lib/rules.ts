@@ -9,7 +9,7 @@ export const GAME_MAX = 5_000;
 export const AGENT_FEE = 30_000;
 export const REFERRAL_BONUS = 500;
 export const JACKPOT_PRIZE = 5_000_000;
-export const METHODS = ["Telebirr", "CBE Birr", "Chapa", "Amole"] as const;
+export const METHODS = ["Telebirr", "CBE Birr", "Chapa", "Amole", "M-Pesa"] as const;
 export const PROMO_CODES: Record<string, number> = { "433WIN": 50, BUNA25: 25, SELAM10: 10 };
 
 const r2 = (n: number) => Math.round(n * 100) / 100;

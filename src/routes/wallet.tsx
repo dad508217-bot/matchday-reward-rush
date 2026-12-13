@@ -8,7 +8,7 @@ import { useApp } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/wallet")({
-  head: () => seo("Wallet", "Deposit and withdraw ETB with Telebirr, CBE Birr, Chapa and Amole, send money to friends, redeem promo codes and see your transaction history."),
+  head: () => seo("Wallet", "Deposit and withdraw ETB with Telebirr, CBE Birr, Chapa, Amole and M-Pesa, send money to friends, redeem promo codes and see your transaction history."),
   component: WalletPage,
 });
 
@@ -51,7 +51,7 @@ function WalletPage() {
           {(tab === "Deposit" || tab === "Withdraw") && (
             <div className="grid grid-cols-2 gap-2">
               {METHODS.map((m) => (
-                <button key={m} type="button" aria-pressed={method === m} onClick={() => setMethod(m)} className={cn("tap h-12 rounded-lg border text-sm font-bold", method === m ? "border-primary bg-primary/15 text-primary" : "bg-surface")}>{m}</button>
+                <button key={m} type="button" aria-pressed={method === m} onClick={() => setMethod(m)} className={cn("tap h-12 rounded-lg border text-sm font-bold last:odd:col-span-2", method === m ? "border-primary bg-primary/15 text-primary" : "bg-surface")}>{m}</button>
               ))}
             </div>
           )}

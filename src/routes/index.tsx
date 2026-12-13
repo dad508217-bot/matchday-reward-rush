@@ -9,13 +9,40 @@ import { MATCHES, TIPS, WINNERS, league, team } from "@/lib/data";
 import { useT } from "@/lib/i18n";
 import { boostOdd } from "@/lib/rules";
 import { winnerSel } from "@/lib/sel";
-import { seo } from "@/lib/seo";
+import ogShare from "@/assets/og-share.jpg.asset.json";
+import { getRequestOrigin } from "@/lib/origin.functions";
 import { useApp } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
-// The home route ships no og:image, so serve-time hosting can inject the project's social preview.
+const SHARE_TITLE = "4-3-3 BET | The Winning Formation";
+const SHARE_DESC = "⚽ Live football odds, boosted multi-bets, Jebena Pour, Aviator and more. Play and win in ETB. By KT PLC.";
+
 export const Route = createFileRoute("/")({
-  head: () => seo("Sports Betting & Games in ETB", "Bet on live football with boosted odds, play Jebena Pour and Aviator, and win in ETB with 4-3-3 BET."),
+  loader: async () => ({ origin: await getRequestOrigin().catch(() => "") }),
+  head: ({ loaderData }) => {
+    const img = loaderData?.origin ? `${loaderData.origin}${ogShare.url}` : null;
+    return {
+      meta: [
+        { title: SHARE_TITLE },
+        { name: "description", content: SHARE_DESC },
+        { property: "og:title", content: SHARE_TITLE },
+        { property: "og:description", content: SHARE_DESC },
+        { property: "og:type", content: "website" },
+        { name: "twitter:card", content: "summary_large_image" },
+        { name: "twitter:title", content: SHARE_TITLE },
+        { name: "twitter:description", content: SHARE_DESC },
+        ...(img
+          ? [
+              { property: "og:image", content: img },
+              { property: "og:image:width", content: "1200" },
+              { property: "og:image:height", content: "630" },
+              { property: "og:image:alt", content: "4-3-3 BET, The Winning Formation" },
+              { name: "twitter:image", content: img },
+            ]
+          : []),
+      ],
+    };
+  },
   component: Index,
 });
 
