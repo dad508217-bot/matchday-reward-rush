@@ -1,6 +1,6 @@
 import { Link, useCanGoBack, useRouter } from "@tanstack/react-router";
 import { ArrowLeft, Star, Volume2, VolumeX, Wallet } from "lucide-react";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { team } from "@/lib/data";
 import { useT } from "@/lib/i18n";
 import { fmt, toFraction } from "@/lib/rules";
@@ -63,23 +63,79 @@ export function Page({ title, children }: { title: string; children: ReactNode }
   );
 }
 
+const TEAM_LOGOS: Record<string, string> = {
+  // European Football Clubs
+  rma: "https://wikimedia.org",
+  mci: "https://wikimedia.org",
+  ars: "https://wikimedia.org",
+  che: "https://wikimedia.org",
+  liv: "https://wikimedia.org",
+  mun: "https://wikimedia.org",
+  bar: "https://wikimedia.org",
+  atm: "https://wikimedia.org",
+  bay: "https://wikimedia.org",
+  psg: "https://wikimedia.org",
+  int: "https://wikimedia.org",
+  juv: "https://wikimedia.org",
+  tot: "https://wikimedia.org",
+  new: "https://wikimedia.org",
+  avl: "https://wikimedia.org",
+  mil: "https://wikimedia.org",
+  dor: "https://wikimedia.org",
+  nap: "https://wikimedia.org",
+
+  // Ethiopian Premier League Clubs
+  stg: "https://wikimedia.org",
+  ecf: "https://wikimedia.org",
+  fas: "https://wikimedia.org",
+  bdk: "https://wikimedia.org",
+  hdy: "https://wikimedia.org",
+  sid: "https://wikimedia.org",
+
+  // NBA Teams
+  lal: "https://wikimedia.org",
+  bos: "https://wikimedia.org",
+  gsw: "https://wikimedia.org",
+  mia: "https://wikimedia.org",
+};
+
 const lum = (hex: string) => {
   const n = parseInt(hex.slice(1), 16);
   return (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
 };
+
 export function Crest({ id, size = 36, link = true }: { id: string; size?: number; link?: boolean }) {
   const t = team(id);
-  const svg = (
+  const logoUrl = TEAM_LOGOS[id];
+  const [imgError, setImgError] = useState(false);
+
+  const badge = logoUrl && !imgError ? (
+    <span
+      style={{ width: size, height: size }}
+      className="inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-white/95 p-1 shadow-sm ring-1 ring-white/15"
+    >
+      <img
+        src={logoUrl}
+        alt={`${t.name} logo`}
+        width={size - 6}
+        height={size - 6}
+        loading="lazy"
+        onError={() => setImgError(true)}
+        className="size-full object-contain"
+      />
+    </span>
+  ) : (
     <svg width={size} height={size} viewBox="0 0 40 40" role="img" aria-label={`${t.name} crest`} className="shrink-0 drop-shadow">
       <path d="M20 2 36 7v13c0 9-7 15-16 18C11 35 4 29 4 20V7z" fill={t.c1} stroke={t.c2} strokeWidth="2.5" />
       <path d="M6 22h28" stroke={t.c2} strokeWidth="2" opacity=".55" />
       <text x="20" y="18.5" textAnchor="middle" fontSize="9.5" fontWeight="900" fill={lum(t.c1) > 0.6 ? "#111" : "#fff"} fontFamily="Roboto, sans-serif">{t.short}</text>
     </svg>
   );
-  if (!link) return svg;
+
+  if (!link) return badge;
   return (
     <Link to="/club/$id" params={{ id }} aria-label={`${t.name} club history`} className="tap shrink-0 rounded-full p-1 -m-1">
-      {svg}
+      {badge}
     </Link>
   );
 }
@@ -153,16 +209,3 @@ export function FavStar({ on, onClick, label }: { on: boolean; onClick: () => vo
   );
 }
 
-export function Bar({ value }: { value: number }) {
-  return (
-    <div className="h-2.5 overflow-hidden rounded-full bg-secondary">
-      <div className="h-full origin-left rounded-full bg-primary transition-transform duration-500" style={{ transform: `scaleX(${Math.min(1, Math.max(0, value))})` }} />
-    </div>
-  );
-}
-
-export const card = "rounded-xl border bg-card-grad";
-export const inputCls = "h-12 w-full rounded-lg border bg-surface px-3 text-base outline-hidden focus:border-primary";
-export const btnPrimary = "tap inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-primary px-5 text-sm font-black uppercase text-primary-foreground shadow-neon disabled:opacity-40";
-export const btnGold = "tap inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-gold-grad px-5 text-sm font-black uppercase text-gold-foreground shadow-gold disabled:opacity-40";
-export const btnGhost = "tap inline-flex h-11 items-center justify-center gap-2 rounded-lg border bg-secondary px-4 text-sm font-semibold";
