@@ -2,12 +2,13 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { Page, btnPrimary, card, inputCls } from "@/components/app/ui";
 import { useT } from "@/lib/i18n";
+import { validPassword } from "@/lib/rules";
 import { seo } from "@/lib/seo";
 import { useApp } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/settings")({
-  head: () => seo("Settings", "Change language, odds format, your PIN and your daily stake limit on 4-3-3 BET."),
+  head: () => seo("Settings", "Change language, odds format, your password and your daily stake limit on 4-3-3 BET."),
   component: Settings,
 });
 
@@ -32,11 +33,11 @@ function Settings() {
   const [pinMsg, setPinMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const savePin = () => {
     if (!user) return useApp.getState().setUi({ login: true });
-    if (oldPin !== user.pin) return setPinMsg({ ok: false, text: "Current PIN is wrong" });
-    if (!/^\d{4}$/.test(newPin)) return setPinMsg({ ok: false, text: "New PIN must be 4 digits" });
+    if (oldPin !== user.pin) return setPinMsg({ ok: false, text: "Current password is wrong" });
+    if (!validPassword(newPin)) return setPinMsg({ ok: false, text: "New password must be at least 6 characters" });
     useApp.setState({ user: { ...user, pin: newPin }, lastUser: { ...user, pin: newPin } });
     setOldPin(""); setNewPin("");
-    setPinMsg({ ok: true, text: "PIN updated" });
+    setPinMsg({ ok: true, text: "Password updated" });
   };
   return (
     <Page title={t("Settings")}>
@@ -51,9 +52,9 @@ function Settings() {
         </div>
       </section>
       <section className={`${card} space-y-2 p-4`}>
-        <h2 className="font-bold">{t("Change PIN")}</h2>
-        <input aria-label="Current PIN" type="password" inputMode="numeric" maxLength={4} placeholder="Current PIN" value={oldPin} onChange={(e) => setOldPin(e.target.value.replace(/\D/g, ""))} className={inputCls} />
-        <input aria-label="New PIN" type="password" inputMode="numeric" maxLength={4} placeholder="New 4-digit PIN" value={newPin} onChange={(e) => setNewPin(e.target.value.replace(/\D/g, ""))} className={inputCls} />
+        <h2 className="font-bold">{t("Change Password")}</h2>
+        <input aria-label="Current password" type="password" autoComplete="current-password" placeholder="Current password" value={oldPin} onChange={(e) => setOldPin(e.target.value)} className={inputCls} />
+        <input aria-label="New password" type="password" autoComplete="new-password" placeholder="New password (6+ characters)" value={newPin} onChange={(e) => setNewPin(e.target.value)} className={inputCls} />
         {pinMsg && <p role={pinMsg.ok ? "status" : "alert"} className={pinMsg.ok ? "text-sm text-primary" : "text-sm text-destructive"}>{pinMsg.text}</p>}
         <button type="button" className={btnPrimary + " w-full"} onClick={savePin}>{t("Save")}</button>
       </section>

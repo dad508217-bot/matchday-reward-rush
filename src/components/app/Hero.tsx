@@ -13,7 +13,7 @@ const SLIDES = [
   { img: hero1.url, a: "THE", b: "WINNING FORMATION", sub: "100% FIRST DEPOSIT BONUS", cta: "BET NOW", to: "/wallet" },
   { img: hero3.url, a: "BIG MATCHES", b: "TODAY", sub: "ARSENAL vs CHELSEA · 19:45", cta: "BET NOW", to: "/live" },
   { img: "", a: "FEATURED", b: "GAMES", sub: "JEBENA POUR & AVIATOR", cta: "PLAY NOW", to: "/casino" },
-  { img: hero2.url, a: "5M ETB", b: "SUPER JACKPOT", sub: "30,000 ETB AGENT PROGRAM", cta: "JOIN NOW", to: "/jackpot" },
+  { img: hero2.url, a: "500K ETB", b: "SUPER JACKPOT", sub: "30,000 ETB AGENT PROGRAM", cta: "JOIN NOW", to: "/jackpot" },
 ] as const;
 
 export function Hero() {

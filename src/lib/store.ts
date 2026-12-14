@@ -5,6 +5,8 @@ import { PROMO_CODES, depositError, slipTotals, validPhone, withdrawError } from
 
 export type Sel = {
   key: string; matchId: string; title: string; market: string; pick: string; label: string; odd: number;
+  /** Kick-off shown on jackpot tickets. */
+  ko?: [day: "today" | "tomorrow", time: string];
   legs?: { market: string; pick: string; label: string }[]; res?: "won" | "lost";
 };
 export type Ticket = {
@@ -31,7 +33,7 @@ type State = {
   lastUser: { phone: string; pin: string } | null; lang: "en" | "am"; oddsFmt: "dec" | "frac"; favTeams: string[]; favLeagues: string[]; favGames: string[];
   slip: Sel[]; tickets: Ticket[]; txs: Tx[]; notifs: Notif[]; codes: Record<string, Sel[]>;
   quickOn: boolean; quickAmt: number; dailyLimit: number; day: Day; points: number; cashback: number;
-  lastWheel: string; usedPromos: string[]; refClaimed: string[]; agent: boolean; refCode: string;
+  sound: boolean; lastWheel: string; usedPromos: string[]; refClaimed: string[]; agent: boolean; refCode: string;
   toasts: Toast[]; live: Record<string, LiveState>; ui: { login: boolean; search: boolean; notifs: boolean; slip: boolean };
   toast: (kind: Toast["kind"], title: string, body?: string) => void;
   notify: (title: string, body: string) => void;
@@ -65,7 +67,7 @@ export const useApp = create<State>()(
         { id: "n1", at: 0, title: "Welcome to 4-3-3 BET", body: "Claim your 100% first deposit bonus today.", read: false },
         { id: "n2", at: 0, title: "Promo code", body: "Enter 433WIN in your wallet for a 50 ETB free bet.", read: false },
       ], codes: {}, quickOn: false, quickAmt: 50, dailyLimit: 0, day: { date: "", staked: 0, bets: 0, rounds: 0, deposited: 0, claimed: [] },
-      points: 0, cashback: 0, lastWheel: "", usedPromos: [], refClaimed: [], agent: false, refCode: "",
+      points: 0, cashback: 0, sound: true, lastWheel: "", usedPromos: [], refClaimed: [], agent: false, refCode: "",
       toasts: [], live: initLive(), ui: { login: false, search: false, notifs: false, slip: false },
 
       toast: (kind, title, body = "") => {
@@ -178,7 +180,7 @@ export const useApp = create<State>()(
           return "Please log in first";
         }
         if (!validPhone(phone)) return "Enter a valid +251 9... or 7... number";
-        if (phone === s.user.phone) return "You cannot send money to yourself";
+        if (phone === s.user.phone || `+251${phone}` === s.user.phone) return "You cannot send money to yourself";
         if (!(amount >= 10)) return "Minimum transfer is 10 ETB";
         if (amount > s.balance) return "Insufficient balance";
         s.credit(-amount, "Transfer", `To +251 ${phone}`);

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { fmt } from "@/lib/rules";
+import { sfx } from "@/lib/sound";
 import { useApp } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { btnGold, btnPrimary } from "../ui";
@@ -111,6 +112,7 @@ export function Crash({ kind, title }: { kind: Kind; title: string }) {
     const s = useApp.getState();
     s.credit(win, "Game Win", `${title} @ ${at.toFixed(2)}x`);
     s.toast("win", `Cashed out @ ${at.toFixed(2)}x`, `+${fmt(win)} ETB`);
+    sfx.coin();
     setLast(`You won ${fmt(win)} ETB @ ${at.toFixed(2)}x`);
   }, [title]);
 
@@ -132,6 +134,7 @@ export function Crash({ kind, title }: { kind: Kind; title: string }) {
       const crashAt = Math.random() < 0.03 ? 1 : Math.min(120, Math.max(1.01, Math.floor(97 / (1 - Math.random())) / 100));
       const t0 = performance.now();
       setPhase("fly");
+      sfx.engineStart();
       const frame = (now: number) => {
         if (!alive) return;
         const m = Math.exp((RATE * (now - t0)) / 1000);
@@ -147,10 +150,13 @@ export function Crash({ kind, title }: { kind: Kind; title: string }) {
           }
           setHist((h) => [crashAt, ...h].slice(0, 14));
           setPhase("crash");
+          sfx.engineStop();
+          sfx.crash();
           timer = setTimeout(() => wait(5), 2600);
           return;
         }
         mRef.current = m;
+        sfx.engineSet(m);
         arena.current?.style.setProperty("--p", Math.min(1, Math.log(m) / Math.log(8)).toFixed(4));
         if (multEl.current) multEl.current.textContent = `${m.toFixed(2)}x`;
         if (cashEl.current && b) cashEl.current.textContent = fmt(b.stake * m);
@@ -161,6 +167,7 @@ export function Crash({ kind, title }: { kind: Kind; title: string }) {
     wait(5);
     return () => {
       alive = false;
+      sfx.engineStop();
       cancelAnimationFrame(raf);
       clearTimeout(timer);
     };
@@ -170,6 +177,7 @@ export function Crash({ kind, title }: { kind: Kind; title: string }) {
     const s = useApp.getState();
     const err = s.spend(stake, "Game", title, true);
     if (err) return s.toast("error", err);
+    sfx.click();
     const b = { stake, target };
     betRef.current = b;
     setBet(b);

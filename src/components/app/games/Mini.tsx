@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { fmt } from "@/lib/rules";
+import { sfx } from "@/lib/sound";
 import { useApp } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { btnPrimary } from "../ui";
@@ -10,6 +11,7 @@ const win = (amount: number, note: string) => {
   const s = useApp.getState();
   s.credit(amount, "Game Win", note);
   s.toast("win", "You won! 🎉", `+${fmt(amount)} ETB`);
+  sfx.win();
 };
 
 // ---------- 3 Sini & Berbere ----------
@@ -29,6 +31,7 @@ export function Cups({ title }: { title: string }) {
     const s = useApp.getState();
     const err = s.spend(stake, "Game", title, true);
     if (err) return s.toast("error", err);
+    sfx.click();
     const b = Math.floor(Math.random() * 3);
     setBerbere(b);
     setPicked(null);
@@ -153,6 +156,7 @@ export function Bingo({ title }: { title: string }) {
     const s = useApp.getState();
     const err = s.spend(stake, "Game", title, true);
     if (err) return s.toast("error", err);
+    sfx.click();
     st.current = { line: false, stake };
     setCols(newCard());
     setDrawn([]);
@@ -210,6 +214,7 @@ export function Slots({ title }: { title: string }) {
     } else {
       const err = s.spend(stake, "Game", title, true);
       if (err) return s.toast("error", err);
+    sfx.click();
     }
     setSpinning(true);
     setMsg(free ? "Free spin!" : "Spinning…");

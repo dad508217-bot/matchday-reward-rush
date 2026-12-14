@@ -8,7 +8,19 @@ export const GAME_MIN = 10;
 export const GAME_MAX = 5_000;
 export const AGENT_FEE = 30_000;
 export const REFERRAL_BONUS = 500;
-export const JACKPOT_PRIZE = 5_000_000;
+export const JACKPOT_PRIZE = 500_000;
+export const JACKPOT_ENTRY = 100;
+export const JACKPOT_GAMES = 11;
+export const TELEGRAM_GROUP = "https://t.me/433betting";
+export const TELEGRAM_CHANNEL = "https://t.me/433bet_official";
+/** Official accounts players send deposits to. */
+export const RECEIVING_ACCOUNTS = [
+  { bank: "Commercial Bank of Ethiopia (CBE)", number: "1000547830974", name: "Kalab" },
+  { bank: "Telebirr", number: "0913949113", name: "tizita" },
+  { bank: "Telebirr", number: "0961997818", name: "tizita" },
+  { bank: "M-Pesa", number: "0704648088", name: "Kalab" },
+] as const;
+export const PASSWORD_MIN = 6;
 export const METHODS = ["Telebirr", "CBE Birr", "Chapa", "Amole", "M-Pesa"] as const;
 export const PROMO_CODES: Record<string, number> = { "433WIN": 50, BUNA25: 25, SELAM10: 10 };
 
@@ -52,6 +64,12 @@ export function withdrawError(amount: number, balance: number): string | null {
 export const clampStake = (n: number) => Math.min(GAME_MAX, Math.max(GAME_MIN, Math.round(n) || GAME_MIN));
 
 export const validPhone = (p: string) => /^[79]\d{8}$/.test(p);
+/** Phone check for any country: Ethiopia keeps its 9-digit rule, others take 6-12 digits. */
+export const validIntlPhone = (code: string, p: string) => (code === "251" ? validPhone(p) : /^\d{6,12}$/.test(p));
+export const validEmail = (e: string) => /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(e.trim());
+export const validPassword = (p: string) => p.length >= PASSWORD_MIN;
+/** How an account id is shown: older accounts hold only the 9 Ethiopian digits. */
+export const userLabel = (id: string) => (/^\d{9}$/.test(id) ? `+251 ${id}` : id);
 
 export const fmt = (n: number) =>
   n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });

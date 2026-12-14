@@ -263,9 +263,11 @@ export const LEADERBOARD = [
   ["+251 93•••107", 58320, 1000], ["+251 92•••013", 43150, 500], ["+251 70•••294", 39800, 500], ["+251 91•••338", 25400, 500],
 ] as const;
 
-export const JACKPOT_MATCHES: [string, string][] = [
-  ["ars", "liv"], ["mci", "che"], ["mun", "tot"], ["new", "avl"], ["rma", "bar"], ["atm", "bay"],
-  ["psg", "int"], ["juv", "mil"], ["dor", "nap"], ["stg", "fas"], ["ecf", "bdk"], ["hdy", "sid"],
+/** The 11 Super Jackpot matches: home, away, day, kick-off. */
+export const JACKPOT_MATCHES: [string, string, "today" | "tomorrow", string][] = [
+  ["stg", "fas", "today", "15:00"], ["ecf", "bdk", "today", "17:00"], ["ars", "liv", "today", "18:30"], ["mci", "che", "today", "20:00"],
+  ["mun", "tot", "today", "21:00"], ["rma", "bar", "today", "22:00"], ["new", "avl", "tomorrow", "16:00"], ["atm", "bay", "tomorrow", "18:30"],
+  ["psg", "int", "tomorrow", "20:00"], ["juv", "mil", "tomorrow", "21:45"], ["dor", "nap", "tomorrow", "22:00"],
 ];
 
 // ---- Virtual league: a new 2-minute round all day ----
