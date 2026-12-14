@@ -50,3 +50,14 @@ describe("4-3-3 BET rules", () => {
     expect(judge("cor", "U9.5", r)).toBe(false);
   });
 });
+
+describe("Super Jackpot", () => {
+  it("costs 100 ETB for 11 matches with a 500,000 ETB prize", async () => {
+    const r = await import("@/lib/rules");
+    const d = await import("@/lib/data");
+    expect(r.JACKPOT_ENTRY).toBe(100);
+    expect(r.JACKPOT_GAMES).toBe(11);
+    expect(d.JACKPOT_MATCHES).toHaveLength(11);
+    expect(r.JACKPOT_PRIZE).toBe(500_000);
+  });
+});

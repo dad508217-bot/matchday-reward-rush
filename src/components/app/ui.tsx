@@ -1,9 +1,10 @@
 import { Link, useCanGoBack, useRouter } from "@tanstack/react-router";
-import { ArrowLeft, Star, Wallet } from "lucide-react";
+import { ArrowLeft, Star, Volume2, VolumeX, Wallet } from "lucide-react";
 import type { ReactNode } from "react";
 import { team } from "@/lib/data";
 import { useT } from "@/lib/i18n";
 import { fmt, toFraction } from "@/lib/rules";
+import { setSound } from "@/lib/sound";
 import { useApp, type Sel } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
@@ -30,6 +31,16 @@ export function BalanceChip() {
     <Link to="/wallet" className="tap inline-flex h-10 items-center gap-1.5 rounded-lg border bg-secondary px-3 text-sm font-bold tabular-nums">
       <Wallet className="size-4 text-primary" /> {fmt(balance)} <span className="text-muted-foreground">ETB</span>
     </Link>
+  );
+}
+
+export function SoundToggle() {
+  const on = useApp((s) => s.sound);
+  return (
+    <button type="button" onClick={() => setSound(!on)} aria-pressed={on} aria-label={on ? "Mute sound" : "Unmute sound"}
+      className="tap grid size-10 shrink-0 place-items-center rounded-full border bg-secondary">
+      {on ? <Volume2 className="size-5 text-primary" /> : <VolumeX className="size-5 text-muted-foreground" />}
+    </button>
   );
 }
 
