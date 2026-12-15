@@ -25,7 +25,9 @@ export function Crest({ id, size = 36, link = true }: { id: string; size?: numbe
     }
     let active = true;
     const query = encodeURIComponent(searchName);
-    fetch(`https://thesportsdb.com{query}`)
+        const apiBase = "https://thesportsdb.com" + "/api/v1/json/3/searchteams.php?t=";
+    fetch(apiBase + query)
+
       .then((r) => r.json())
       .then((d) => {
         const badge = d?.teams?.[0]?.strBadge || d?.teams?.[0]?.strTeamBadge || null;
