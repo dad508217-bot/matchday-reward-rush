@@ -1,9 +1,9 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { ChevronRight } from "lucide-react";
 import { TopBar } from "@/components/app/Shell";
-import { Bar, btnGhost, btnPrimary, card } from "@/components/app/ui";
+import { Bar, TelegramIcon, btnGhost, btnPrimary, card } from "@/components/app/ui";
 import { useT } from "@/lib/i18n";
-import { fmt, vipTier } from "@/lib/rules";
+import { TELEGRAM_CHANNEL, TELEGRAM_GROUP, fmt, userLabel, vipTier } from "@/lib/rules";
 import { seo } from "@/lib/seo";
 import { useApp } from "@/lib/store";
 
@@ -28,9 +28,9 @@ function Menu() {
         <section className={`${card} p-4`}>
           {user ? (
             <div className="flex items-center gap-3">
-              <span className="grid size-12 place-items-center rounded-full bg-primary text-xl font-black text-primary-foreground">{user.phone.slice(0, 1)}</span>
+              <span className="grid size-12 place-items-center rounded-full bg-primary text-xl font-black text-primary-foreground">{userLabel(user.phone).replace(/^\+/, "").slice(0, 1).toUpperCase()}</span>
               <div className="min-w-0 flex-1">
-                <p className="font-bold">+251 {user.phone}</p>
+                <p className="truncate font-bold">{userLabel(user.phone)}</p>
                 <p className="text-xs text-muted-foreground">{fmt(balance)} ETB · {t("Free Bet")} {fmt(freeBet)} ETB</p>
               </div>
               <button type="button" className={btnGhost} onClick={() => useApp.setState({ user: null })}>{t("Log out")}</button>
@@ -56,6 +56,14 @@ function Menu() {
             ))}
           </nav>
         ))}
+        <section aria-labelledby="tg-help" className={`${card} space-y-2 p-4`}>
+          <h2 id="tg-help" className="flex items-center gap-2 font-bold"><TelegramIcon className="size-5 text-sky" /> {t("Help & Telegram")}</h2>
+          {([[TELEGRAM_GROUP, "Join 4.3.3 betting Telegram Group"], [TELEGRAM_CHANNEL, "Join Official Telegram Channel"]] as const).map(([href, label]) => (
+            <a key={href} href={href} target="_blank" rel="noreferrer" className="tap flex min-h-12 items-center gap-3 rounded-lg bg-sky px-4 py-2 text-sm font-bold text-sky-foreground">
+              <TelegramIcon className="size-6 shrink-0" /><span className="min-w-0 flex-1">{t(label)}</span><ChevronRight className="size-4 shrink-0" />
+            </a>
+          ))}
+        </section>
         <nav className={`${card} overflow-hidden`}>
           {([["terms", "Terms & Conditions"], ["privacy", "Privacy Policy"], ["faq", "FAQ"], ["responsible", "Responsible Gaming"], ["contact", "Customer Support"]] as const).map(([slug, label]) => (
             <Link key={slug} to="/info/$slug" params={{ slug }} className={row}><span className="flex-1">{t(label)}{slug === "responsible" ? " (18+)" : ""}</span><ChevronRight className="size-4 text-muted-foreground" /></Link>

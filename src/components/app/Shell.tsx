@@ -3,11 +3,12 @@ import { Bell, CirclePlus, Copy, Home, Radio, ReceiptText, Search, Spade, Trash2
 import { useState } from "react";
 import { GAMES, LEAGUES, MATCHES, TEAMS, matchTitle } from "@/lib/data";
 import { useT } from "@/lib/i18n";
-import { fmt, slipTotals, validPhone } from "@/lib/rules";
+import { COUNTRIES } from "@/lib/countries";
+import { TELEGRAM_GROUP, accountId, fmt, passwordError, slipTotals, userLabel, validEmail, validIntlPhone } from "@/lib/rules";
 import { PRESET_CODES, winnerSel } from "@/lib/sel";
 import { useApp, type Sel } from "@/lib/store";
 import { cn } from "@/lib/utils";
-import { Sheet, btnGhost, btnPrimary, inputCls, useFo } from "./ui";
+import { Sheet, SoundToggle, TelegramIcon, btnGhost, btnPrimary, inputCls, useFo } from "./ui";
 
 export function Logo() {
   return (
@@ -37,19 +38,23 @@ export function TopBar() {
             <CirclePlus className="size-4" /> {t("DEPOSIT")}
           </Link>
         </div>
-        <div className="flex items-center gap-1">
+        <div className="flex items-center">
           <button type="button" onClick={() => useApp.setState({ lang: lang === "en" ? "am" : "en" })} aria-label="Switch language"
-            className="tap h-10 rounded-full border bg-card px-3 text-xs font-bold">
+            className="tap mr-1 h-9 shrink-0 rounded-full border bg-card px-2 text-[11px] font-bold">
             <span className={lang === "en" ? "text-primary" : "text-muted-foreground"}>EN</span>
-            <span className="px-1 text-muted-foreground">|</span>
+            <span className="px-0.5 text-muted-foreground">|</span>
             <span className={lang === "am" ? "text-primary" : "text-muted-foreground"}>አማ</span>
           </button>
-          <button type="button" aria-label="Search" onClick={() => setUi({ search: true })} className="tap grid size-11 place-items-center rounded-full">
-            <Search className="size-6 text-muted-foreground" />
+          <SoundToggle className="size-9 border-0 bg-transparent" />
+          <a href={TELEGRAM_GROUP} target="_blank" rel="noreferrer" aria-label="Telegram support" className="tap grid size-9 shrink-0 place-items-center rounded-full">
+            <TelegramIcon className="size-5 text-muted-foreground" />
+          </a>
+          <button type="button" aria-label="Search" onClick={() => setUi({ search: true })} className="tap grid size-9 shrink-0 place-items-center rounded-full">
+            <Search className="size-5 text-muted-foreground" />
           </button>
-          <button type="button" aria-label="Notifications" onClick={() => setUi({ notifs: true })} className="tap relative grid size-11 place-items-center rounded-full">
-            <Bell className="size-6 text-muted-foreground" />
-            {unread > 0 && <span className="absolute right-1 top-1 grid min-w-5 place-items-center rounded-full bg-live px-1 text-[11px] font-bold leading-5">{unread}</span>}
+          <button type="button" aria-label="Notifications" onClick={() => setUi({ notifs: true })} className="tap relative grid size-9 shrink-0 place-items-center rounded-full">
+            <Bell className="size-5 text-muted-foreground" />
+            {unread > 0 && <span className="absolute -right-0.5 -top-0.5 grid min-w-4.5 place-items-center rounded-full bg-live px-1 text-[10px] font-bold leading-[1.125rem]">{unread}</span>}
           </button>
         </div>
       </div>
@@ -222,59 +227,82 @@ export function Toasts() {
 export function LoginModal() {
   const t = useT();
   const open = useApp((s) => s.ui.login);
+  const [mode, setMode] = useState<"phone" | "email">("phone");
+  const [ci, setCi] = useState(0);
+  const [picking, setPicking] = useState(false);
+  const [cq, setCq] = useState("");
   const [phone, setPhone] = useState("");
-  const [pin, setPin] = useState("");
-  const [otp, setOtp] = useState("");
-  const [sent, setSent] = useState("");
+  const [email, setEmail] = useState("");
+  const [pw, setPw] = useState("");
   const [err, setErr] = useState("");
-  const close = () => { useApp.getState().setUi({ login: false }); setSent(""); setOtp(""); setErr(""); };
-  const next = () => {
+  const c = COUNTRIES[ci] ?? COUNTRIES[0]!;
+  const close = () => { useApp.getState().setUi({ login: false }); setPw(""); setErr(""); setPicking(false); setCq(""); };
+  const submit = () => {
     const s = useApp.getState();
-    if (!validPhone(phone)) return setErr("Enter 9 digits starting with 9 or 7");
-    if (!/^\d{4}$/.test(pin)) return setErr("PIN must be 4 digits");
-    if (s.lastUser && s.lastUser.phone === phone && s.lastUser.pin !== pin) return setErr("Wrong PIN for this number");
-    const c = String(Math.floor(1000 + Math.random() * 9000));
-    setSent(c);
-    setErr("");
-    s.toast("info", "SMS from 4-3-3 BET", `Your verification code is ${c}`);
-  };
-  const verify = () => {
-    if (otp !== sent) return setErr("Wrong code. Check the SMS and try again.");
-    const s = useApp.getState();
-    useApp.setState({ user: { phone, pin }, lastUser: { phone, pin }, refCode: s.refCode || `433${phone.slice(-4)}` });
-    s.toast("info", "Welcome to 4-3-3 BET", `+251 ${phone}`);
+    let id: string;
+    if (mode === "phone") {
+      if (!validIntlPhone(c[2], phone)) return setErr(c[2] === "251" ? "Enter 9 digits starting with 9 or 7" : "Enter a valid phone number");
+      id = accountId(c[2], phone);
+    } else {
+      if (!validEmail(email)) return setErr("Enter a valid email address");
+      id = email.trim().toLowerCase();
+    }
+    const e = passwordError(pw, s.lastUser?.phone === id ? s.lastUser.pin : null);
+    if (e) return setErr(e);
+    const u = { phone: id, pin: pw };
+    useApp.setState({ user: u, lastUser: u, refCode: s.refCode || `433${id.replace(/[^a-z0-9]/gi, "").slice(-4).toUpperCase()}` });
+    s.toast("info", "Welcome to 4-3-3 BET", userLabel(id));
     close();
   };
+  const k = cq.trim().toLowerCase().replace(/^\+/, "");
+  const found = COUNTRIES.map((x, i) => [x, i] as const).filter(([x]) => !k || x[1].toLowerCase().includes(k) || x[2].startsWith(k));
+  const tabCls = (on: boolean) => cn("tap h-11 rounded-lg border text-sm font-bold", on ? "border-primary bg-primary/15 text-primary" : "bg-surface");
   return (
     <Sheet open={open} onClose={close} title={t("Login / Register")}>
-      <div className="space-y-4">
-        {!sent ? (
-          <>
-            <div>
-              <label htmlFor="lg-phone" className="mb-1 block text-sm text-muted-foreground">{t("Phone number")}</label>
-              <div className="flex gap-2">
-                <span className="grid h-12 shrink-0 place-items-center rounded-lg border bg-secondary px-3 font-bold">🇪🇹 +251</span>
-                <input id="lg-phone" inputMode="numeric" maxLength={9} placeholder="9XX XXX XXX" value={phone} onChange={(e) => setPhone(e.target.value.replace(/\D/g, ""))} className={inputCls} />
+      <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); submit(); }}>
+        <div className="grid grid-cols-2 gap-2">
+          <button type="button" aria-pressed={mode === "phone"} onClick={() => { setMode("phone"); setErr(""); }} className={tabCls(mode === "phone")}>📱 {t("Phone")}</button>
+          <button type="button" aria-pressed={mode === "email"} onClick={() => { setMode("email"); setErr(""); }} className={tabCls(mode === "email")}>✉️ {t("Email")}</button>
+        </div>
+        {mode === "phone" ? (
+          <div>
+            <label htmlFor="lg-phone" className="mb-1 block text-sm text-muted-foreground">{t("Phone number")}</label>
+            <div className="flex gap-2">
+              <button type="button" aria-expanded={picking} aria-label={`Country code: ${c[1]} +${c[2]}`} onClick={() => setPicking((v) => !v)}
+                className="tap flex h-12 shrink-0 items-center gap-1 rounded-lg border bg-secondary px-3 font-bold">{c[0]} +{c[2]} <span className="text-xs text-muted-foreground">▾</span></button>
+              <input id="lg-phone" inputMode="numeric" autoComplete="tel-national" maxLength={c[2] === "251" ? 9 : 12} placeholder={c[2] === "251" ? "9XX XXX XXX" : "Phone number"} value={phone} onChange={(e) => setPhone(e.target.value.replace(/\D/g, ""))} className={inputCls + " min-w-0"} />
+            </div>
+            {picking && (
+              <div className="mt-2 rounded-lg border bg-card p-2">
+                <input autoFocus aria-label={t("Search country")} placeholder={t("Search country")} value={cq} onChange={(e) => setCq(e.target.value)} className={inputCls + " h-11"} />
+                <ul className="mt-2 max-h-52 overflow-y-auto overscroll-contain">
+                  {found.map(([x, i]) => (
+                    <li key={x[1]}>
+                      <button type="button" onClick={() => { setCi(i); setPicking(false); setCq(""); setPhone(""); setErr(""); }}
+                        className={cn("tap flex h-11 w-full items-center gap-2 rounded-md px-2 text-left text-sm", i === ci && "bg-primary/15 text-primary")}>
+                        <span>{x[0]}</span><span className="min-w-0 flex-1 truncate">{x[1]}</span><b className="tabular-nums">+{x[2]}</b>
+                      </button>
+                    </li>
+                  ))}
+                  {!found.length && <li className="p-3 text-center text-sm text-muted-foreground">—</li>}
+                </ul>
               </div>
-            </div>
-            <div>
-              <label htmlFor="lg-pin" className="mb-1 block text-sm text-muted-foreground">4-digit PIN</label>
-              <input id="lg-pin" type="password" inputMode="numeric" maxLength={4} placeholder="••••" value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))} className={inputCls + " tracking-[0.5em]"} />
-            </div>
-            {err && <p role="alert" className="text-sm text-destructive">{err}</p>}
-            <button type="button" onClick={next} className={btnPrimary + " w-full"}>{t("Continue")}</button>
-            <p className="text-center text-xs text-muted-foreground">New number? Your account is created automatically. 18+ only.</p>
-          </>
+            )}
+          </div>
         ) : (
-          <>
-            <p className="text-sm text-muted-foreground">Enter the 4-digit code sent to <b className="text-foreground">+251 {phone}</b>.</p>
-            <input aria-label="Verification code" inputMode="numeric" maxLength={4} placeholder="0000" value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))} className={inputCls + " text-center text-2xl font-black tracking-[0.6em]"} />
-            <p className="rounded-lg border border-dashed bg-card p-3 text-center text-sm">SMS: <span className="font-bold text-primary" data-testid="otp-code">{sent}</span></p>
-            {err && <p role="alert" className="text-sm text-destructive">{err}</p>}
-            <button type="button" onClick={verify} className={btnPrimary + " w-full"}>{t("Verify")}</button>
-          </>
+          <div>
+            <label htmlFor="lg-email" className="mb-1 block text-sm text-muted-foreground">{t("Email address")}</label>
+            <input id="lg-email" type="email" inputMode="email" autoComplete="email" placeholder="name@gmail.com" value={email} onChange={(e) => setEmail(e.target.value)} className={inputCls} />
+          </div>
         )}
-      </div>
+        <div>
+          <label htmlFor="lg-pw" className="mb-1 block text-sm text-muted-foreground">{t("Password")}</label>
+          <input id="lg-pw" type="password" autoComplete="current-password" placeholder="••••••" value={pw} onChange={(e) => setPw(e.target.value)} className={inputCls} />
+        </div>
+        {err && <p role="alert" className="text-sm text-destructive">{t(err)}</p>}
+        <button type="submit" className={btnPrimary + " w-full"}>{t("Continue")}</button>
+        <p className="text-center text-xs text-muted-foreground">{t("New here? Your account is created automatically. 18+ only.")}</p>
+      </form>
     </Sheet>
   );
 }

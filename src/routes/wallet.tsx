@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { Page, Seg, btnGold, btnPrimary, card, inputCls } from "@/components/app/ui";
 import { useT } from "@/lib/i18n";
-import { DEPOSIT_MAX, DEPOSIT_MIN, METHODS, WITHDRAW_MAX, WITHDRAW_MIN, fmt } from "@/lib/rules";
+import { DEPOSIT_MAX, DEPOSIT_MIN, METHODS, RECEIVING_ACCOUNTS, WITHDRAW_MAX, WITHDRAW_MIN, fmt } from "@/lib/rules";
 import { seo } from "@/lib/seo";
 import { useApp } from "@/lib/store";
 import { cn } from "@/lib/utils";
@@ -46,6 +46,22 @@ function WalletPage() {
         <p className="mt-1 text-sm">{t("Free Bet")}: <b className="text-gold" data-testid="free-bet">{fmt(freeBet)} ETB</b></p>
       </section>
       <Seg items={TABS} value={tab} onChange={(v) => { setTab(v); setNote(null); }} />
+      {tab === "Deposit" && (
+        <section aria-labelledby="recv" className={`${card} space-y-2 p-4`}>
+          <h2 id="recv" className="font-bold">{t("Official receiving accounts")}</h2>
+          <p className="text-xs text-muted-foreground">{t("Send your deposit to one of these accounts.")}</p>
+          {RECEIVING_ACCOUNTS.map((a) => (
+            <div key={a.number} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-lg border bg-surface p-3">
+              <div className="min-w-0">
+                <p className="truncate text-xs text-muted-foreground">{a.bank} · {a.name}</p>
+                <p className="text-lg font-black tabular-nums tracking-wide text-primary">{a.number}</p>
+              </div>
+              <button type="button" aria-label={`Copy ${a.number}`} className="tap h-11 shrink-0 rounded-lg border bg-secondary px-4 text-sm font-bold"
+                onClick={() => { void navigator.clipboard?.writeText(a.number); useApp.getState().toast("info", t("Copied"), `${a.bank}: ${a.number}`); }}>{t("Copy")}</button>
+            </div>
+          ))}
+        </section>
+      )}
       {tab !== "History" && (
         <section className={`${card} space-y-3 p-4`}>
           {(tab === "Deposit" || tab === "Withdraw") && (

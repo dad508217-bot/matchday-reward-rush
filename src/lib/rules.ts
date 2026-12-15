@@ -68,6 +68,13 @@ export const validPhone = (p: string) => /^[79]\d{8}$/.test(p);
 export const validIntlPhone = (code: string, p: string) => (code === "251" ? validPhone(p) : /^\d{6,12}$/.test(p));
 export const validEmail = (e: string) => /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(e.trim());
 export const validPassword = (p: string) => p.length >= PASSWORD_MIN;
+/** Account id kept for a phone sign-in: Ethiopian numbers stay as their 9 digits. */
+export const accountId = (code: string, phone: string) => (code === "251" ? phone : `+${code} ${phone}`);
+/** Sign-in password check: a known account needs its saved password, a new one needs 6+ characters. */
+export function passwordError(password: string, saved: string | null): string | null {
+  if (saved !== null) return password === saved ? null : "Wrong password for this account";
+  return validPassword(password) ? null : `Password must be at least ${PASSWORD_MIN} characters`;
+}
 /** How an account id is shown: older accounts hold only the 9 Ethiopian digits. */
 export const userLabel = (id: string) => (/^\d{9}$/.test(id) ? `+251 ${id}` : id);
 

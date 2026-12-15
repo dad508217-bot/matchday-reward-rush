@@ -5,8 +5,8 @@ import { Hero } from "@/components/app/Hero";
 import { MatchCard } from "@/components/app/MatchCard";
 import { TopBar } from "@/components/app/Shell";
 import { Crest, Seg, card, useFo } from "@/components/app/ui";
-import { MATCHES, TIPS, WINNERS, league, team } from "@/lib/data";
-import { useT } from "@/lib/i18n";
+import { MATCHES, TIPS, WINNERS, league } from "@/lib/data";
+import { useL, useT } from "@/lib/i18n";
 import { boostOdd } from "@/lib/rules";
 import { winnerSel } from "@/lib/sel";
 import ogShare from "@/assets/og-share.jpg.asset.json";
@@ -69,13 +69,14 @@ function Ticker() {
 
 function SuperBoost() {
   const t = useT();
+  const l = useL();
   const fo = useFo();
   const slip = useApp((s) => s.slip);
   return (
     <section aria-label={t("Super Boost")} className="space-y-2">
       <h2 className="flex items-center gap-2 px-4 text-lg font-black uppercase">
         <Flame className="anim-flame size-5 fill-gold text-gold" /> <span className="gold-text">{t("Super Boost")}</span>
-        <span className="text-xs font-medium normal-case text-muted-foreground">Boosted odds of the day</span>
+        <span className="min-w-0 truncate text-xs font-medium normal-case text-muted-foreground">{t("Boosted odds of the day")}</span>
       </h2>
       <div className="no-scrollbar flex snap-x gap-3 overflow-x-auto px-4">
         {MATCHES.filter((m) => m.superBoost).map((m) => {
@@ -85,18 +86,18 @@ function SuperBoost() {
           return (
             <div key={m.id} className="w-[78%] shrink-0 snap-start rounded-xl border border-gold/60 bg-card-grad p-3 shadow-gold">
               <div className="flex items-center justify-between text-xs text-muted-foreground">
-                <span className="truncate">{league(m.league).short} · {m.time} {t(m.day === "today" ? "Today" : "Tomorrow")}</span>
-                <span className="flex items-center gap-1 rounded-full bg-gold-grad px-2 py-0.5 font-black text-gold-foreground"><Flame className="size-3 fill-current" /> SUPER BOOST</span>
+                <span className="min-w-0 truncate">{league(m.league).short} · {l.ko(m.day, m.time)}</span>
+                <span className="flex shrink-0 items-center gap-1 rounded-full bg-gold-grad px-2 py-0.5 font-black text-gold-foreground"><Flame className="size-3 fill-current" /> SUPER BOOST</span>
               </div>
               <Link to="/match/$id" params={{ id: m.id }} className="mt-2 flex items-center gap-2 font-semibold">
-                <Crest id={m.home} size={28} link={false} /> <span className="truncate">{team(m.home).name}</span>
+                <Crest id={m.home} size={28} link={false} /> <span className="min-w-0 truncate">{l.name(m.home)}</span>
                 <span className="text-xs text-muted-foreground">vs</span>
-                <span className="truncate">{team(m.away).name}</span> <Crest id={m.away} size={28} link={false} />
+                <span className="min-w-0 truncate">{l.name(m.away)}</span> <Crest id={m.away} size={28} link={false} />
               </Link>
               <button type="button" aria-pressed={on} onClick={() => useApp.getState().toggleSel(sel)}
                 className={cn("tap mt-3 flex h-12 w-full items-center justify-between rounded-lg border px-3 text-sm", on ? "border-primary bg-primary/15" : "border-gold/50 bg-surface")}>
-                <span className="truncate">{team(m.home).name} to win</span>
-                <span className="flex items-center gap-2 font-black tabular-nums">
+                <span className="min-w-0 truncate">{l.toWin(m.home)}</span>
+                <span className="flex shrink-0 items-center gap-2 font-black tabular-nums">
                   <s className="text-xs font-normal text-muted-foreground">{fo(boostOdd(m.odds[0]))}</s>
                   <span className="text-gold">{fo(sel.odd)}</span>
                 </span>
@@ -111,26 +112,26 @@ function SuperBoost() {
 
 function Tips() {
   const t = useT();
+  const l = useL();
   const fo = useFo();
   const slip = useApp((s) => s.slip);
   return (
     <section id="tips" className="space-y-3 px-4">
-      <h2 className="text-lg font-black uppercase">{t("Predictions / Tips")} <span className="text-xs font-medium normal-case text-muted-foreground">Win only · 1 or 2</span></h2>
+      <h2 className="text-lg font-black uppercase">{t("Predictions / Tips")} <span className="text-xs font-medium normal-case text-muted-foreground">{t("Win only · 1 or 2")}</span></h2>
       {TIPS.map(({ m, pick, conf }) => {
         const sel = winnerSel(m.id, pick);
         if (!sel) return null;
         const on = slip.some((x) => x.key === sel.key);
-        const w = team(pick === "1" ? m.home : m.away);
         return (
           <div key={m.id} className={`${card} flex items-center gap-3 p-3`} style={{ contentVisibility: "auto", containIntrinsicSize: "0 76px" }}>
             <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-primary text-lg font-black text-primary-foreground">{pick}</span>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold">{team(m.home).name} vs {team(m.away).name}</p>
-              <p className="truncate text-xs text-muted-foreground">{w.name} to win · {conf}% · <b className="text-primary">{fo(sel.odd)}</b></p>
+              <p className="truncate text-sm font-semibold">{l.name(m.home)} vs {l.name(m.away)}</p>
+              <p className="truncate text-xs text-muted-foreground">{l.toWin(pick === "1" ? m.home : m.away)} · {conf}% · <b className="text-primary">{fo(sel.odd)}</b></p>
             </div>
             <button type="button" aria-pressed={on} onClick={() => useApp.getState().toggleSel(sel)}
               className={cn("tap h-11 shrink-0 rounded-lg px-3 text-xs font-black", on ? "border border-primary text-primary" : "bg-primary text-primary-foreground")}>
-              {on ? "✓ Added" : `+ ${t("Add to Bet Slip")}`}
+              {on ? `✓ ${t("Added")}` : `+ ${t("Add to Bet Slip")}`}
             </button>
           </div>
         );
@@ -178,11 +179,11 @@ function Index() {
         )}
         {rest.length > 0 && (
           <section className="space-y-3 px-4">
-            <h2 className="text-lg font-black uppercase">Upcoming <span className="text-muted-foreground">({rest.length})</span></h2>
+            <h2 className="text-lg font-black uppercase">{t("Upcoming")} <span className="text-muted-foreground">({rest.length})</span></h2>
             {rest.map((m) => <MatchCard key={m.id} m={m} />)}
           </section>
         )}
-        {!live.length && !rest.length && <p className="px-4 py-8 text-center text-muted-foreground">No matches for this filter.</p>}
+        {!live.length && !rest.length && <p className="px-4 py-8 text-center text-muted-foreground">{t("No matches for this filter.")}</p>}
         {sport === "football" && <Tips />}
       </main>
     </div>

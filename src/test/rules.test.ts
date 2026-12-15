@@ -61,3 +61,23 @@ describe("Super Jackpot", () => {
     expect(r.JACKPOT_PRIZE).toBe(500_000);
   });
 });
+
+describe("Sign-in", () => {
+  it("keeps Ethiopian numbers as 9 digits and adds the code for other countries", async () => {
+    const { accountId, validIntlPhone, validEmail } = await import("@/lib/rules");
+    expect(accountId("251", "911223344")).toBe("911223344");
+    expect(accountId("1", "2025550123")).toBe("+1 2025550123");
+    expect(validIntlPhone("251", "811223344")).toBe(false);
+    expect(validIntlPhone("44", "7400123456")).toBe(true);
+    expect(validEmail("abebe@gmail.com")).toBe(true);
+    expect(validEmail("abebe@gmail")).toBe(false);
+  });
+  it("asks a new account for 6+ characters and a known account for its saved password", async () => {
+    const { passwordError } = await import("@/lib/rules");
+    expect(passwordError("12345", null)).toBe("Password must be at least 6 characters");
+    expect(passwordError("123456", null)).toBeNull();
+    expect(passwordError("1234", "1234")).toBeNull();
+    expect(passwordError("abcdef", "1234")).toBe("Wrong password for this account");
+  });
+});
+

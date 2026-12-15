@@ -1,6 +1,6 @@
 import { Link, useCanGoBack, useRouter } from "@tanstack/react-router";
 import { ArrowLeft, Star, Volume2, VolumeX, Wallet } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { team } from "@/lib/data";
 import { useT } from "@/lib/i18n";
 import { fmt, toFraction } from "@/lib/rules";
@@ -34,11 +34,11 @@ export function BalanceChip() {
   );
 }
 
-export function SoundToggle() {
+export function SoundToggle({ className }: { className?: string }) {
   const on = useApp((s) => s.sound);
   return (
     <button type="button" onClick={() => setSound(!on)} aria-pressed={on} aria-label={on ? "Mute sound" : "Unmute sound"}
-      className="tap grid size-10 shrink-0 place-items-center rounded-full border bg-secondary">
+      className={cn("tap grid size-10 shrink-0 place-items-center rounded-full border bg-secondary", className)}>
       {on ? <Volume2 className="size-5 text-primary" /> : <VolumeX className="size-5 text-muted-foreground" />}
     </button>
   );
@@ -63,79 +63,39 @@ export function Page({ title, children }: { title: string; children: ReactNode }
   );
 }
 
-const TEAM_LOGOS: Record<string, string> = {
-  // European Football Clubs
-  rma: "https://wikimedia.org",
-  mci: "https://wikimedia.org",
-  ars: "https://wikimedia.org",
-  che: "https://wikimedia.org",
-  liv: "https://wikimedia.org",
-  mun: "https://wikimedia.org",
-  bar: "https://wikimedia.org",
-  atm: "https://wikimedia.org",
-  bay: "https://wikimedia.org",
-  psg: "https://wikimedia.org",
-  int: "https://wikimedia.org",
-  juv: "https://wikimedia.org",
-  tot: "https://wikimedia.org",
-  new: "https://wikimedia.org",
-  avl: "https://wikimedia.org",
-  mil: "https://wikimedia.org",
-  dor: "https://wikimedia.org",
-  nap: "https://wikimedia.org",
-
-  // Ethiopian Premier League Clubs
-  stg: "https://wikimedia.org",
-  ecf: "https://wikimedia.org",
-  fas: "https://wikimedia.org",
-  bdk: "https://wikimedia.org",
-  hdy: "https://wikimedia.org",
-  sid: "https://wikimedia.org",
-
-  // NBA Teams
-  lal: "https://wikimedia.org",
-  bos: "https://wikimedia.org",
-  gsw: "https://wikimedia.org",
-  mia: "https://wikimedia.org",
-};
-
 const lum = (hex: string) => {
   const n = parseInt(hex.slice(1), 16);
   return (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
 };
+const SHIELD = "M20 2 36 7v13c0 9-7 15-16 18C11 35 4 29 4 20V7z";
 
+/** Vector club crest drawn from the club's two colours: stripes, band, sash or halves. */
 export function Crest({ id, size = 36, link = true }: { id: string; size?: number; link?: boolean }) {
   const t = team(id);
-  const logoUrl = TEAM_LOGOS[id];
-  const [imgError, setImgError] = useState(false);
-
-  const badge = logoUrl && !imgError ? (
-    <span
-      style={{ width: size, height: size }}
-      className="inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-white/95 p-1 shadow-sm ring-1 ring-white/15"
-    >
-      <img
-        src={logoUrl}
-        alt={`${t.name} logo`}
-        width={size - 6}
-        height={size - 6}
-        loading="lazy"
-        onError={() => setImgError(true)}
-        className="size-full object-contain"
-      />
-    </span>
-  ) : (
+  const kind = (id.charCodeAt(0) + id.charCodeAt(id.length - 1)) % 4;
+  const clip = `crest-${id}`;
+  const light = lum(t.c1) > 0.6;
+  const svg = (
     <svg width={size} height={size} viewBox="0 0 40 40" role="img" aria-label={`${t.name} crest`} className="shrink-0 drop-shadow">
-      <path d="M20 2 36 7v13c0 9-7 15-16 18C11 35 4 29 4 20V7z" fill={t.c1} stroke={t.c2} strokeWidth="2.5" />
-      <path d="M6 22h28" stroke={t.c2} strokeWidth="2" opacity=".55" />
-      <text x="20" y="18.5" textAnchor="middle" fontSize="9.5" fontWeight="900" fill={lum(t.c1) > 0.6 ? "#111" : "#fff"} fontFamily="Roboto, sans-serif">{t.short}</text>
+      <defs><clipPath id={clip}><path d={SHIELD} /></clipPath></defs>
+      <path d={SHIELD} fill={t.c1} />
+      <g clipPath={`url(#${clip})`}>
+        {kind === 0 && <path d="M10 0h5v40h-5zM25 0h5v40h-5z" fill={t.c2} opacity=".8" />}
+        {kind === 1 && <path d="M0 25h40v6H0z" fill={t.c2} opacity=".9" />}
+        {kind === 2 && <path d="M-4 31 31-4l6 6L2 37z" fill={t.c2} opacity=".8" />}
+        {kind === 3 && <path d="M20 0h20v40H20z" fill={t.c2} opacity=".85" />}
+        <path d="M0 0h40v12H0z" fill="#fff" opacity=".14" />
+      </g>
+      <path d={SHIELD} fill="none" stroke={t.c2} strokeWidth="2.5" />
+      <path d={SHIELD} fill="none" stroke="#000" strokeOpacity=".4" strokeWidth=".7" />
+      <text x="20" y="21.5" textAnchor="middle" fontSize="9.5" fontWeight="900" fill={light ? "#111" : "#fff"} stroke={light ? "#fff" : "#000"}
+        strokeWidth="2.4" strokeOpacity=".6" paintOrder="stroke" fontFamily="Roboto, sans-serif">{t.short}</text>
     </svg>
   );
-
-  if (!link) return badge;
+  if (!link) return svg;
   return (
     <Link to="/club/$id" params={{ id }} aria-label={`${t.name} club history`} className="tap shrink-0 rounded-full p-1 -m-1">
-      {badge}
+      {svg}
     </Link>
   );
 }
@@ -209,3 +169,25 @@ export function FavStar({ on, onClick, label }: { on: boolean; onClick: () => vo
   );
 }
 
+export function Bar({ value }: { value: number }) {
+  return (
+    <div className="h-2.5 overflow-hidden rounded-full bg-secondary">
+      <div className="h-full origin-left rounded-full bg-primary transition-transform duration-500" style={{ transform: `scaleX(${Math.min(1, Math.max(0, value))})` }} />
+    </div>
+  );
+}
+
+/** Telegram paper-plane mark. */
+export function TelegramIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className={className} fill="currentColor">
+      <path d="M21.9 4.3 18.7 19.4c-.2 1-.9 1.3-1.8.8l-4.9-3.6-2.4 2.3c-.3.3-.5.5-1 .5l.4-5 9.100-8.200c.4-.4-.1-.6-.6-.2L6.3 13 1.500 11.500c-1-.3-1-1 .2-1.500L20.500 2.800c.9-.3 1.700.2 1.400 1.500z" />
+    </svg>
+  );
+}
+
+export const card = "rounded-xl border bg-card-grad";
+export const inputCls = "h-12 w-full rounded-lg border bg-surface px-3 text-base outline-hidden focus:border-primary";
+export const btnPrimary = "tap inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-primary px-5 text-sm font-black uppercase text-primary-foreground shadow-neon disabled:opacity-40";
+export const btnGold = "tap inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-gold-grad px-5 text-sm font-black uppercase text-gold-foreground shadow-gold disabled:opacity-40";
+export const btnGhost = "tap inline-flex h-11 items-center justify-center gap-2 rounded-lg border bg-secondary px-4 text-sm font-semibold";

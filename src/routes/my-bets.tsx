@@ -3,7 +3,7 @@ import { Share2 } from "lucide-react";
 import { useState } from "react";
 import { TopBar } from "@/components/app/Shell";
 import { Seg, Sheet, btnGhost, btnGold, btnPrimary, card, inputCls } from "@/components/app/ui";
-import { useT } from "@/lib/i18n";
+import { useL, useT } from "@/lib/i18n";
 import { fmt } from "@/lib/rules";
 import { seo } from "@/lib/seo";
 import { cashValue, useApp, type Ticket } from "@/lib/store";
@@ -49,6 +49,8 @@ function ShareCard({ tk, onClose }: { tk: Ticket | null; onClose: () => void }) 
 
 function MyBets() {
   const t = useT();
+  const l = useL();
+  const [openIds, setOpenIds] = useState<string[]>([]);
   const tickets = useApp((s) => s.tickets);
   const [tab, setTab] = useState<(typeof TABS)[number]>("All");
   const [q, setQ] = useState("");
@@ -67,7 +69,7 @@ function MyBets() {
           <h2 className="mb-2 text-sm font-bold">{t("Check Ticket")}</h2>
           <div className="flex gap-2">
             <input aria-label="Ticket ID" value={q} onChange={(e) => setQ(e.target.value)} placeholder="433-123456" className={inputCls} />
-            <button type="button" onClick={check} className={btnGhost + " h-12 shrink-0"}>Check</button>
+            <button type="button" onClick={check} className={btnGhost + " h-12 shrink-0"}>{t("Check")}</button>
           </div>
           {checked === "none" && <p role="status" className="mt-2 text-sm text-destructive">No ticket found with this ID.</p>}
           {checked && checked !== "none" && (
@@ -81,25 +83,34 @@ function MyBets() {
         {!list.length && <p className="py-10 text-center text-muted-foreground">{t("No bets yet")}</p>}
         {list.map((tk) => {
           const cv = cashValue(tk);
+          const all = openIds.includes(tk.id);
+          const more = tk.sels.length - 6;
           return (
             <article key={tk.id} className={`${card} p-3`}>
               <div className="flex items-center justify-between gap-2 text-sm">
-                <span className="font-bold">#{tk.id} <span className="text-xs font-normal text-muted-foreground">{tk.kind === "jackpot" ? "Jackpot" : tk.sels.length > 1 ? `Multi (${tk.sels.length})` : "Single"}{tk.free ? " · Free Bet" : ""}</span></span>
+                <span className="font-bold">#{tk.id} <span className="text-xs font-normal text-muted-foreground">{tk.kind === "jackpot" ? `${t("Jackpot")} (${tk.sels.length})` : tk.sels.length > 1 ? `${t("Multi")} (${tk.sels.length})` : t("Single")}{tk.free ? " · Free Bet" : ""}</span></span>
                 <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-black", tone(tk.status))}>{t(LABEL[tk.status])}</span>
               </div>
               <ul className="mt-2 space-y-1 border-y py-2 text-xs">
-                {tk.sels.slice(0, 6).map((s) => (
+                {(all ? tk.sels : tk.sels.slice(0, 6)).map((s) => (
                   <li key={s.key} className="flex gap-2">
                     <span>{s.res === "won" ? "✅" : s.res === "lost" ? "❌" : "⏳"}</span>
                     <span className="min-w-0 flex-1"><b className="block truncate">{s.title}</b><span className="block truncate text-muted-foreground">{s.label}</span></span>
-                    <b className="tabular-nums">{s.odd.toFixed(2)}</b>
+                    {tk.kind === "jackpot" ? <span className="shrink-0 text-muted-foreground tabular-nums">{s.ko ? l.ko(s.ko[0], s.ko[1]) : "- : -"}</span> : <b className="tabular-nums">{s.odd.toFixed(2)}</b>}
                   </li>
                 ))}
-                {tk.sels.length > 6 && <li className="text-muted-foreground">+{tk.sels.length - 6} more</li>}
+                {more > 0 && (
+                  <li>
+                    <button type="button" aria-expanded={all} onClick={() => setOpenIds((x) => (all ? x.filter((i) => i !== tk.id) : [...x, tk.id]))}
+                      className="tap flex h-10 w-full items-center justify-center rounded-md border bg-surface font-semibold text-primary">
+                      {all ? t("Show less") : `+${more} ${t("more matches")}`}
+                    </button>
+                  </li>
+                )}
               </ul>
               <div className="mt-2 flex justify-between text-sm">
                 <span className="text-muted-foreground">{t("Stake")} <b className="text-foreground">{fmt(tk.stake)}</b></span>
-                <span className="text-muted-foreground">{tk.status === "open" ? t("Potential Win") : "Payout"} <b className="text-primary">{fmt(tk.status === "open" ? tk.potential : tk.payout)} ETB</b></span>
+                <span className="text-muted-foreground">{tk.status === "open" ? t("Potential Win") : t("Payout")} <b className="text-primary">{fmt(tk.status === "open" ? tk.potential : tk.payout)} ETB</b></span>
               </div>
               {cv > 0 && <button type="button" onClick={() => useApp.getState().cashOut(tk.id)} className={btnPrimary + " mt-3 w-full"}>{t("CASH OUT")} ({fmt(cv)} ETB)</button>}
               {tk.status === "won" && <button type="button" onClick={() => setShare(tk)} className={btnGold + " mt-3 w-full"}><Share2 className="size-4" /> {t("Share Win")}</button>}

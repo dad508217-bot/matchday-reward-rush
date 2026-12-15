@@ -1,15 +1,15 @@
 import { Link } from "@tanstack/react-router";
 import { Trophy } from "lucide-react";
-import { getMarkets, league, liveOdds, team, type Match } from "@/lib/data";
+import { getMarkets, league, liveOdds, type Match } from "@/lib/data";
 import { mkSel } from "@/lib/sel";
 import { useApp } from "@/lib/store";
-import { useT } from "@/lib/i18n";
+import { useL } from "@/lib/i18n";
 import { Crest, FavStar, Odd, card } from "./ui";
 
 export function MatchCard({ m }: { m: Match }) {
   const ls = useApp((s) => s.live[m.id]);
   const fav = useApp((s) => s.favLeagues.includes(m.league));
-  const t = useT();
+  const l = useL();
   const mk = getMarkets(m, ls && m.sport === "football" ? liveOdds(m, ls) : undefined)[0]!;
   const ft = ls?.status === "ft";
   return (
@@ -20,20 +20,20 @@ export function MatchCard({ m }: { m: Match }) {
         {ls ? (
           <span className={ft ? "font-bold" : "font-bold text-primary"}>{ft ? "FT" : `${ls.min}'`}</span>
         ) : (
-          <span>{m.time} {t(m.day === "today" ? "Today" : "Tomorrow")}</span>
+          <span className="shrink-0">{l.ko(m.day, m.time)}</span>
         )}
         <FavStar on={fav} label={`Favourite ${league(m.league).name}`} onClick={() => useApp.getState().toggleFav("favLeagues", m.league)} />
       </div>
       <div className="flex items-center gap-2 px-3 pt-3">
         <Crest id={m.home} />
         <Link to="/match/$id" params={{ id: m.id }} className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 py-1 font-semibold">
-          <span className="truncate">{team(m.home).name}</span>
+          <span className="truncate">{l.name(m.home)}</span>
           {ls ? (
             <span className="rounded-md bg-surface px-2 py-0.5 text-base font-black tabular-nums text-primary">{ls.hs} - {ls.as}</span>
           ) : (
             <span className="text-xs font-bold text-muted-foreground">VS</span>
           )}
-          <span className="truncate text-right">{team(m.away).name}</span>
+          <span className="truncate text-right">{l.name(m.away)}</span>
         </Link>
         <Crest id={m.away} />
       </div>

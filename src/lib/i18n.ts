@@ -1,3 +1,4 @@
+import { team } from "./data";
 import { useApp } from "./store";
 
 const AM: Record<string, string> = {
@@ -19,10 +20,37 @@ const AM: Record<string, string> = {
   "No bets yet": "እስካሁን ውርርድ የለም", "Your bet slip is empty": "የውርርድ ካርድዎ ባዶ ነው", "Live Winners": "የቀጥታ አሸናፊዎች", "Hot": "ትኩስ",
   "Next round": "ቀጣይ ዙር", "Place Bet": "ተወራረድ", "Recent Results": "የቅርብ ውጤቶች", Goals: "ጎሎች", Substitutions: "ቅያሬዎች", Cards: "ካርዶች",
   "Weekly Cashback": "ሳምንታዊ ተመላሽ", "Claim Weekly Cashback": "ሳምንታዊ ተመላሽ ውሰድ", "VIP Level": "የቪአይፒ ደረጃ", Send: "ላክ", Redeem: "ተጠቀም",
+  Check: "ፈትሽ", "Boosted odds of the day": "የዕለቱ ልዩ ኦዶች", Upcoming: "ቀጣይ ጨዋታዎች", "Change Password": "የይለፍ ቃል ቀይር", Password: "የይለፍ ቃል",
+  Phone: "ስልክ", Email: "ኢሜይል", "Email address": "የኢሜይል አድራሻ", "Search country": "አገር ፈልግ", "Help & Telegram": "ተጨማሪ እርዳታ / ቴሌግራም",
+  "Join 4.3.3 betting Telegram Group": "ለተጨማሪ እርዳታ 4.3.3 betting ግሩፓችንን ይቀላቀሉ", "Join Official Telegram Channel": "የቴሌግራም ቻናላችንን ይቀላቀሉ",
+  "more matches": "ተጨማሪ ጨዋታዎች", "Show less": "አሳንስ", Copy: "ቅዳ", Copied: "ተቀድቷል", "Official receiving accounts": "ይፋዊ የገንዘብ መቀበያ ሒሳቦች",
+  "Send your deposit to one of these accounts.": "ገንዘብዎን ከእነዚህ ሒሳቦች ወደ አንዱ ይላኩ።", Payout: "ክፍያ", Jackpot: "ጃክፖት", Single: "ነጠላ", Multi: "ብዙ",
+  "Win only · 1 or 2": "ማሸነፍ ብቻ · 1 ወይም 2", "Added": "ተጨምሯል", "Wrong password for this account": "ለዚህ መለያ የይለፍ ቃሉ የተሳሳተ ነው",
+  "Password must be at least 6 characters": "የይለፍ ቃል ቢያንስ 6 ፊደላት መሆን አለበት", "Enter a valid email address": "ትክክለኛ ኢሜይል ያስገቡ",
+  "Enter a valid phone number": "ትክክለኛ ስልክ ቁጥር ያስገቡ", "Enter 9 digits starting with 9 or 7": "በ9 ወይም በ7 የሚጀምር 9 አሃዝ ያስገቡ",
+  "New here? Your account is created automatically. 18+ only.": "አዲስ ነዎት? መለያዎ በራስ-ሰር ይፈጠራል። ከ18 ዓመት በላይ ብቻ።", "No matches for this filter.": "ለዚህ ማጣሪያ ጨዋታ የለም።",
   "Copy Link": "ሊንክ ቅዳ", "Featured Games": "ተመራጭ ጨዋታዎች", "Big Matches Today": "የዛሬ ትልልቅ ጨዋታዎች", "PLAY NOW": "አሁን ተጫወት", "JOIN NOW": "አሁን ተቀላቀል",
 };
 
 export function useT() {
   const lang = useApp((s) => s.lang);
   return (s: string) => (lang === "am" ? (AM[s] ?? s) : s);
+}
+
+const TEAM_AM: Record<string, string> = {
+  rma: "ሪያል ማድሪድ", mci: "ማንቸስተር ሲቲ", ars: "አርሰናል", che: "ቼልሲ", liv: "ሊቨርፑል", mun: "ማንቸስተር ዩናይትድ", bar: "ባርሴሎና", atm: "አትሌቲኮ ማድሪድ",
+  bay: "ባየርን ሙኒክ", psg: "ፒኤስጂ", int: "ኢንተር", juv: "ጁቬንቱስ", tot: "ቶተንሃም", new: "ኒውካስል", avl: "አስቶን ቪላ", mil: "ኤሲ ሚላን", dor: "ዶርትሙንድ",
+  nap: "ናፖሊ", stg: "ቅዱስ ጊዮርጊስ", ecf: "ኢትዮጵያ ቡና", fas: "ፋሲል ከነማ", bdk: "ባህር ዳር ከነማ", hdy: "ሀዲያ ሆሳዕና", sid: "ሲዳማ ቡና",
+  lal: "ኤልኤ ሌከርስ", bos: "ቦስተን ሴልቲክስ", gsw: "ጎልደን ስቴት", mia: "ማያሚ ሂት",
+};
+
+/** Team names, "to win" labels and kick-off times in the chosen language. */
+export function useL() {
+  const am = useApp((s) => s.lang) === "am";
+  const name = (id: string) => (am ? TEAM_AM[id] : undefined) ?? team(id).name;
+  return {
+    name,
+    toWin: (id: string) => (am ? `${name(id)} ያሸንፋል` : `${name(id)} to win`),
+    ko: (day: string, time: string) => (am ? `${day === "today" ? "ዛሬ" : "ነገ"} ${time}` : `${time} ${day === "today" ? "Today" : "Tomorrow"}`),
+  };
 }
