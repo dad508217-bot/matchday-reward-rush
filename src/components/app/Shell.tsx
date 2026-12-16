@@ -12,8 +12,8 @@ import { Sheet, SoundToggle, TelegramIcon, btnGhost, btnPrimary, inputCls, useFo
 
 export function Logo() {
   return (
-    <Link to="/" aria-label="4-3-3 BET home" className="flex flex-col items-center leading-none">
-      <span className="neon-text text-[2.6rem] font-black italic tracking-tighter">4-3-3</span>
+    <Link to="/" aria-label="4-3-3 BET home" className="flex shrink-0 flex-col items-center whitespace-nowrap leading-none">
+      <span className="neon-text text-[2rem] font-black min-[400px]:text-[2.6rem] italic tracking-tighter">4-3-3</span>
       <span className="gold-text -mt-0.5 text-sm font-black tracking-[0.4em]">BET</span>
     </Link>
   );

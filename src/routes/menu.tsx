@@ -57,9 +57,9 @@ function Menu() {
           </nav>
         ))}
         <section aria-labelledby="tg-help" className={`${card} space-y-2 p-4`}>
-          <h2 id="tg-help" className="flex items-center gap-2 font-bold"><TelegramIcon className="size-5 text-sky" /> {t("Help & Telegram")}</h2>
+          <h2 id="tg-help" className="flex items-center gap-2 font-bold"><TelegramIcon className="size-5 text-telegram" /> {t("Help & Telegram")}</h2>
           {([[TELEGRAM_GROUP, "Join 4.3.3 betting Telegram Group"], [TELEGRAM_CHANNEL, "Join Official Telegram Channel"]] as const).map(([href, label]) => (
-            <a key={href} href={href} target="_blank" rel="noreferrer" className="tap flex min-h-12 items-center gap-3 rounded-lg bg-sky px-4 py-2 text-sm font-bold text-sky-foreground">
+            <a key={href} href={href} target="_blank" rel="noreferrer" className="tap flex min-h-12 items-center gap-3 rounded-lg bg-telegram px-4 py-2 text-sm font-bold text-telegram-foreground">
               <TelegramIcon className="size-6 shrink-0" /><span className="min-w-0 flex-1">{t(label)}</span><ChevronRight className="size-4 shrink-0" />
             </a>
           ))}

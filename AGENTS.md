@@ -38,3 +38,4 @@ use the editor.
 - UI text goes through `useT()`; add Amharic strings to the dictionary in `src/lib/i18n.ts`. Team names, "to win" labels and kick-off times go through `useL()`.
 - Sign-in checks (`accountId`, `passwordError`) live in `src/lib/rules.ts`; the account id is stored in `user.phone` and the password in `user.pin` (names kept so saved devices still load).
 - The home route's share image is the CDN asset `src/assets/og-share.jpg.asset.json`, made absolute with `getRequestOrigin` (`src/lib/origin.functions.ts`) in its loader. Why: link previews need a full https URL and hosts must not be hardcoded.
+- Club badges are fixed image URLs by team id in `src/lib/badges.ts`; `Crest` falls back to the drawn crest when a team has none or the image fails. Never look badges up from an API at runtime. Why: the free lookup is rate-limited and returns wrong clubs for loose names.
