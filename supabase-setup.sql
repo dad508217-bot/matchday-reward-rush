@@ -1,6 +1,7 @@
 -- 4-3-3 BET / KT PLC: run once in Supabase → SQL Editor as the project owner.
 -- This script keeps account rows private, creates missing columns, and makes
--- wallet debits + ticket + transaction writes atomic. No service key is used by the app.
+-- wallet debits + ticket + transaction writes atomic. The service key is used
+-- only by server code; browsers receive only their own account rows.
 
 create extension if not exists pgcrypto;
 

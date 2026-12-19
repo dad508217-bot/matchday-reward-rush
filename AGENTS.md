@@ -30,9 +30,9 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Project rules
-- Supabase owns auth sessions, profiles, wallet balances, online tickets and transactions; `src/lib/online.ts` synchronizes them into the zustand store, while only settings/favourites persist on the device. Wallet writes go through the atomic SQL functions in `supabase-setup.sql`; never let the local engine settle an `online` ticket. Why: the owner moved accounts online and client-side settlement must not credit real balances.
+- Supabase owns auth sessions, profiles, wallet balances, online tickets and transactions; `src/lib/online.ts` synchronizes them into the zustand store, while only settings/favourites persist on the device. Wallet writes go through the atomic SQL functions in `supabase-setup.sql`; provider results are written only by the service-key server helpers in `src/lib/football.server.ts`, never by a browser. Why: client-side settlement or score submission could credit real balances fraudulently.
 - Money and betting rules (limits, odds boost, bonus tiers, promo codes) are pure functions/constants in `src/lib/rules.ts`, covered by `src/test/rules.test.ts`. Why: one place to change a rule and test it.
-- Match data, market pricing and settlement (`judge`) are in `src/lib/data.ts`; the live clock and ticket settlement are in `src/lib/engine.ts`. No `Math.random()` or `Date` at module scope or in render. Why: Workers and hydration.
+- Real fixtures, odds and scores come from The Odds API through `src/lib/odds.functions.ts` and are stored in Supabase `football_matches`; `src/lib/data.ts` holds only reference types and the pure `judge` rule. `src/lib/engine.ts` triggers server settlement and never simulates a match. No `Math.random()` or `Date` at module scope or in render. Why: real-money bets require provider data and Workers/hydration safety.
 - Shared UI is in `src/components/app/ui.tsx`; inner pages use `<Page title>` (Back button + balance), tab pages use `<TopBar />`. Full-screen games use `GameShell`. Why: every inner screen must have the Back button.
 - Game animation frames write a `--p` CSS variable and text via refs, moving elements only with transforms. Why: 60fps on phones.
 - UI text goes through `useT()`; add Amharic strings to the dictionary in `src/lib/i18n.ts`. Team names, "to win" labels and kick-off times go through `useL()`.

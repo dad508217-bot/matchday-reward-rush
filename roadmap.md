@@ -10,4 +10,5 @@
 - [ ] Settle finished sports and real-fixture jackpot tickets automatically and credit winning wallets exactly once
 - [ ] Add rule tests and verify real-data, balance and settlement behaviour in the browser
 - [ ] Waits on the owner: run the updated `supabase-setup.sql` in Supabase → SQL Editor, then verify sign-up, bet debit and automatic payout with a real account
+- [ ] Waits on the provider: keep an active The Odds API key with available usage quota for real fixtures and automatic settlement
 - [x] Hide the published "Edit with Lovable" badge through the supported publishing setting
