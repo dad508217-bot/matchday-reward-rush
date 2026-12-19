@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { Trophy } from "lucide-react";
-import { getMarkets, league, liveOdds, type Match } from "@/lib/data";
+import { getMarkets, league, type Match } from "@/lib/data";
 import { mkSel } from "@/lib/sel";
 import { useApp } from "@/lib/store";
 import { useL } from "@/lib/i18n";
@@ -10,8 +10,8 @@ export function MatchCard({ m }: { m: Match }) {
   const ls = useApp((s) => s.live[m.id]);
   const fav = useApp((s) => s.favLeagues.includes(m.league));
   const l = useL();
-  const mk = getMarkets(m, ls && !m.external && m.sport === "football" ? liveOdds(m, ls) : undefined).find((x) => x.key === "1x2");
-  const ft = ls?.status === "ft";
+  const mk = getMarkets(m).find((x) => x.key === "1x2");
+  const ft = m.completed || ls?.status === "ft";
   return (
     <article className={`${card} overflow-hidden`} style={{ contentVisibility: "auto", containIntrinsicSize: "0 190px" }}>
       <div className="flex items-center gap-2 border-b py-1 pl-3 pr-1 text-sm text-muted-foreground">

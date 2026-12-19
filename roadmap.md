@@ -2,9 +2,12 @@
 - [x] Build 4-3-3 BET from the uploaded design with features 1-50
 - [x] Dec 2026 mobile upgrade and verification
 - [x] Build Supabase email auth, profile creation/synchronisation and realtime wallet balance
-- [x] Place sports, jackpot and virtual tickets through atomic database operations; load My Bets from Supabase
+- [x] Place sports tickets through atomic database operations; load My Bets from Supabase
 - [x] Add Telebirr / CBE / Bank of Abyssinia deposit requests with screenshot upload, withdrawals and transaction history
 - [x] Fetch and browser-verify real football fixtures, 1X2 / totals / both-teams-to-score odds and scores from The Odds API
-- [x] Run 16 rule/data/engine tests and verify public phone flows in the browser
-- [ ] Waits on the owner: run `supabase-setup.sql` in Supabase → SQL Editor, then verify sign-up confirmation, profile creation, bet debit, payment screenshot upload and transaction review end to end
+- [ ] Remove simulated football fixtures, generated results, dummy winners/history and client-only sports settlement
+- [ ] Store provider odds/results securely in Supabase; validate every selection and stake in the database
+- [ ] Settle finished sports and real-fixture jackpot tickets automatically and credit winning wallets exactly once
+- [ ] Add rule tests and verify real-data, balance and settlement behaviour in the browser
+- [ ] Waits on the owner: run the updated `supabase-setup.sql` in Supabase → SQL Editor, then verify sign-up, bet debit and automatic payout with a real account
 - [ ] Waits on plan upgrade: hiding the "Edit with Lovable" badge needs Pro

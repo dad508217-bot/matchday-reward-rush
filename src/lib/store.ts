@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { MATCHES, type Result } from "./data";
+import type { Result } from "./data";
 import { PROMO_CODES, depositError, slipTotals, validPhone, withdrawError } from "./rules";
 
 export type Sel = {
@@ -19,11 +19,7 @@ export type Toast = { id: string; kind: "goal" | "win" | "info" | "error"; title
 export type LiveState = Result & { min: number; status: "live" | "ft"; ev: string; side: "h" | "a"; ftAt: number };
 type Day = { date: string; staked: number; bets: number; rounds: number; deposited: number; claimed: string[] };
 
-const initLive = () => {
-  const o: Record<string, LiveState> = {};
-  for (const m of MATCHES) if (m.init) o[m.id] = { ...m.init, scorers: [...m.init.scorers], status: "live", ev: "Possession", side: "h", ftAt: 0 };
-  return o;
-};
+const initLive = (): Record<string, LiveState> => ({});
 export const todayStr = () => new Date().toISOString().slice(0, 10);
 const uid = () => Math.random().toString(36).slice(2, 9);
 const freshDay = (): Day => ({ date: todayStr(), staked: 0, bets: 0, rounds: 0, deposited: 0, claimed: [] });
@@ -140,7 +136,7 @@ export const useApp = create<State>()(
       cashOut: (id) => {
         const s = get();
         const t = s.tickets.find((x) => x.id === id);
-        if (!t) return;
+        if (!t || t.online) return;
         const v = cashValue(t);
         if (v <= 0) return;
         set({ tickets: s.tickets.map((x) => (x.id === id ? { ...x, status: "cashed" as const, payout: v } : x)) });

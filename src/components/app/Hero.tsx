@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 
 const SLIDES = [
   { img: hero1.url, a: "THE", b: "WINNING FORMATION", sub: "100% FIRST DEPOSIT BONUS", cta: "BET NOW", to: "/wallet" },
-  { img: hero3.url, a: "BIG MATCHES", b: "TODAY", sub: "ARSENAL vs CHELSEA · 19:45", cta: "BET NOW", to: "/live" },
+  { img: hero3.url, a: "REAL ODDS", b: "REAL RESULTS", sub: "OFFICIAL FOOTBALL SCORES · AUTOMATIC PAYOUTS", cta: "BET NOW", to: "/live" },
   { img: "", a: "FEATURED", b: "GAMES", sub: "JEBENA POUR & AVIATOR", cta: "PLAY NOW", to: "/casino" },
   { img: hero2.url, a: "500K ETB", b: "SUPER JACKPOT", sub: "30,000 ETB AGENT PROGRAM", cta: "JOIN NOW", to: "/jackpot" },
 ] as const;

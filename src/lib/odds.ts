@@ -20,6 +20,8 @@ export type FootballResponse = {
   matches: ApiFootballMatch[];
   error: string | null;
   updatedAt: string;
+  settled: number;
+  settlementError: string | null;
 };
 
 const r2 = (n: number) => Math.round(n * 100) / 100;

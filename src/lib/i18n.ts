@@ -39,7 +39,7 @@ const AM: Record<string, string> = {
   "Send your deposit to one of these accounts, then upload the payment screenshot below.": "ገንዘብዎን ከነዚህ ሒሳቦች ወደ አንዱ ይላኩ፣ ከዚያ የክፍያ ደረሰኝ ፎቶ በታች ያስገቡ።",
   "Done! Your payment screenshot has been received. Your balance will be credited shortly after review.": "ተጠናቋል! የክፍያ ደረሰኝዎ ደርሶናል። ክፍያው ከጸደቀ በኋላ ሒሳብዎ በቅርቡ ይጨምራል።",
   "Withdrawal request received. It is now awaiting review.": "የማውጫ ጥያቄዎ ደርሶናል፤ አሁን ግምገማን ይጠብቃል።", "Pending review": "ግምገማን ይጠብቃል", "No transactions yet.": "እስካሁን ግብይት የለም።",
-  "Copied!": "ተቀድቷል!", "Live provider unavailable; showing saved fixtures.": "የቀጥታ መረጃ አገልግሎቱ አልተገኘም፤ የተቀመጡ ጨዋታዎች ይታያሉ።", "No real-time odds are available for this market.": "ለዚህ ገበያ የቀጥታ ኦዶች አልተገኙም።",
+  "Copied!": "ተቀድቷል!", "Real football data is unavailable. No simulated matches are shown.": "የእውነተኛ እግር ኳስ መረጃ አልተገኘም፤ የተሰራሱ ጨዋታዎች አይታዩም።", "No real-time odds are available for this market.": "ለዚህ ገበያ የቀጥታ ኦዶች አልተገኙም።",
 };
 
 export function useT() {

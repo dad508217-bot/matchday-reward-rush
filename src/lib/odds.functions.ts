@@ -31,7 +31,6 @@ async function getJson(url: string): Promise<unknown> {
   const response = await fetch(url, { headers: { accept: "application/json" }, signal: AbortSignal.timeout(12_000) });
   const text = await response.text();
   if (!response.ok) {
-    // Provider diagnostics stay on the server; the URL (and its key) is never logged.
     console.error("The Odds API rejected a request", response.status, text.slice(0, 500));
     throw new Error(`Provider request failed (${response.status})`);
   }
@@ -46,8 +45,6 @@ function price(markets: z.infer<typeof marketSchema>[], key: string, name: strin
 
 function marketsFor(row: OddsRow) {
   const bookmakers = [...row.bookmakers].sort((a, b) => (a.key === "pinnacle" ? -1 : b.key === "pinnacle" ? 1 : a.title.localeCompare(b.title)));
-  // A bookmaker can offer totals without h2h (or vice versa). Pick each real
-  // market independently instead of letting its first market hide the others.
   const forMarket = (key: string) => bookmakers.find((b) => b.markets.some((m) => m.key === key))?.markets ?? [];
   const h2hMarkets = forMarket("h2h");
   const totalMarkets = forMarket("totals");
@@ -67,13 +64,20 @@ function marketsFor(row: OddsRow) {
   return { h2h, totals, btts: yes !== null && no !== null ? { yes, no } : null };
 }
 
+function scoreFor(row: ScoreRow) {
+  const home = Number(row.scores?.find((s) => s.name === row.home_team)?.score);
+  const away = Number(row.scores?.find((s) => s.name === row.away_team)?.score);
+  return Number.isFinite(home) && Number.isFinite(away) ? { home, away } : null;
+}
+
+function dayFor(commenceTime: string, now: Date) {
+  const tomorrow = new Date(now.getTime() + 86_400_000).toISOString().slice(0, 10);
+  return new Date(commenceTime).toISOString().slice(0, 10) === tomorrow ? "tomorrow" as const : "today" as const;
+}
+
 function mergeMatch(row: OddsRow, score: ScoreRow | undefined, now: Date): ApiFootballMatch {
   const started = new Date(row.commence_time);
-  const tomorrow = new Date(now.getTime() + 86_400_000).toISOString().slice(0, 10);
-  const matchDate = started.toISOString().slice(0, 10);
-  const homeScore = Number(score?.scores?.find((s) => s.name === row.home_team)?.score);
-  const awayScore = Number(score?.scores?.find((s) => s.name === row.away_team)?.score);
-  const hasScore = Number.isFinite(homeScore) && Number.isFinite(awayScore);
+  const parsedScore = score ? scoreFor(score) : null;
   const live = !!score && !score.completed && started.getTime() <= now.getTime();
   return {
     id: row.id,
@@ -81,35 +85,90 @@ function mergeMatch(row: OddsRow, score: ScoreRow | undefined, now: Date): ApiFo
     home: row.home_team,
     away: row.away_team,
     commenceTime: row.commence_time,
-    day: live || score?.completed ? "live" : matchDate === tomorrow ? "tomorrow" : "today",
+    day: live || score?.completed ? "live" : dayFor(row.commence_time, now),
     time: started.toISOString().slice(11, 16),
-    score: hasScore ? { home: homeScore, away: awayScore, completed: score?.completed ?? false, minute: Math.max(1, Math.min(90, Math.floor((now.getTime() - started.getTime()) / 60_000))) } : null,
+    score: parsedScore ? { ...parsedScore, completed: score?.completed ?? false, minute: Math.max(1, Math.min(90, Math.floor((now.getTime() - started.getTime()) / 60_000))) } : null,
     ...marketsFor(row),
   };
 }
 
+function scoreOnlyMatch(sportKey: string, row: ScoreRow, now: Date): ApiFootballMatch | null {
+  const score = scoreFor(row);
+  if (!score) return null;
+  return {
+    id: row.id,
+    sportKey,
+    home: row.home_team,
+    away: row.away_team,
+    commenceTime: row.commence_time,
+    day: "live",
+    time: new Date(row.commence_time).toISOString().slice(11, 16),
+    score: { ...score, completed: row.completed, minute: Math.max(1, Math.min(90, Math.floor((now.getTime() - new Date(row.commence_time).getTime()) / 60_000))) },
+    h2h: null,
+    totals: [],
+    btts: null,
+  };
+}
+
+async function fetchOddsAndScores(sport: string, key: string) {
+  const query = `apiKey=${encodeURIComponent(key)}`;
+  const [oddsRaw, scoresRaw] = await Promise.all([
+    getJson(`${API}/${sport}/odds?${query}&regions=eu,uk&markets=h2h,totals&oddsFormat=decimal&dateFormat=iso`),
+    getJson(`${API}/${sport}/scores?${query}&daysFrom=3&dateFormat=iso`),
+  ]);
+  return { odds: oddsSchema.parse(oddsRaw), scores: scoresSchema.parse(scoresRaw) };
+}
+
 export const getFootballMatches = createServerFn({ method: "GET" }).handler(async (): Promise<FootballResponse> => {
   const key = process.env["THE_ODDS_API_KEY"];
-  if (!key) return { matches: [], error: "The Odds API key is not configured.", updatedAt: new Date().toISOString() };
+  if (!key) return { matches: [], error: "The Odds API key is not configured.", updatedAt: new Date().toISOString(), settled: 0, settlementError: null };
   try {
     // Three competitions, one odds and one scores request each: six concurrent
-    // outbound requests, the worker's per-invocation maximum.
-    const groups = await Promise.all(SPORTS.map(async (sport) => {
-      const query = `apiKey=${encodeURIComponent(key)}`;
-      const [oddsRaw, scoresRaw] = await Promise.all([
-        getJson(`${API}/${sport}/odds?${query}&regions=eu,uk&markets=h2h,totals&oddsFormat=decimal&dateFormat=iso`),
-        getJson(`${API}/${sport}/scores?${query}&daysFrom=3&dateFormat=iso`),
-      ]);
-      const odds = oddsSchema.parse(oddsRaw);
-      const scores = scoresSchema.parse(scoresRaw);
+    // outbound requests. The sequential database write is not another fetch.
+    const groups = await Promise.all(SPORTS.map((sport) => fetchOddsAndScores(sport, key)));
+    const now = new Date();
+    const matches = groups.flatMap(({ odds, scores }, i) => {
       const byId = new Map(scores.map((s) => [s.id, s]));
-      const now = new Date();
-      return odds.map((row) => mergeMatch(row, byId.get(row.id), now));
-    }));
-    return { matches: groups.flat(), error: null, updatedAt: new Date().toISOString() };
+      const withOdds = odds.map((row) => mergeMatch(row, byId.get(row.id), now));
+      const known = new Set(odds.map((row) => row.id));
+      const scoreOnly = scores.filter((row) => !known.has(row.id)).map((row) => scoreOnlyMatch(SPORTS[i]!, row, now)).filter((m): m is ApiFootballMatch => !!m);
+      return [...withOdds, ...scoreOnly];
+    });
+    let settled = 0;
+    let settlementError: string | null = null;
+    try {
+      const { syncFootballMatches } = await import("./football.server");
+      settled = await syncFootballMatches(matches);
+    } catch (error) {
+      settlementError = "Automatic settlement is temporarily unavailable.";
+      console.error("Football database sync failed", error);
+    }
+    return { matches, error: null, updatedAt: new Date().toISOString(), settled, settlementError };
   } catch (error) {
     console.error("The Odds API fetch failed", error);
-    return { matches: [], error: "Live football data is temporarily unavailable.", updatedAt: new Date().toISOString() };
+    return { matches: [], error: "Live football data is temporarily unavailable.", updatedAt: new Date().toISOString(), settled: 0, settlementError: null };
+  }
+});
+
+/** Called automatically by the app shell; the caller supplies no scores or IDs. */
+export const settleFootballBets = createServerFn({ method: "GET" }).handler(async (): Promise<{ settled: number; error: string | null }> => {
+  const key = process.env["THE_ODDS_API_KEY"];
+  if (!key) return { settled: 0, error: "The Odds API key is not configured." };
+  try {
+    const groups = await Promise.all(SPORTS.map(async (sport) => {
+      const query = `apiKey=${encodeURIComponent(key)}&daysFrom=3&dateFormat=iso`;
+      return scoresSchema.parse(await getJson(`${API}/${sport}/scores?${query}`));
+    }));
+    const results = groups.flat().flatMap((row) => {
+      const score = scoreFor(row);
+      return row.completed && score ? [{ id: row.id, home_score: score.home, away_score: score.away, completed: true }] : [];
+    });
+    if (!results.length) return { settled: 0, error: null };
+    const { syncFootballResults } = await import("./football.server");
+    return { settled: await syncFootballResults(results), error: null };
+  } catch (error) {
+    console.error("Automatic football settlement failed", error);
+    return { settled: 0, error: "Automatic settlement is temporarily unavailable." };
   }
 });
 
@@ -122,7 +181,12 @@ export const getEventBtts = createServerFn({ method: "GET" })
       const query = `apiKey=${encodeURIComponent(key)}&regions=eu,uk&markets=btts&oddsFormat=decimal&dateFormat=iso`;
       const raw = await getJson(`${API}/${data.sportKey}/events/${encodeURIComponent(data.eventId)}/odds?${query}`);
       const event = oddsSchema.element.parse(raw);
-      return { btts: marketsFor(event).btts, error: null };
+      const btts = marketsFor(event).btts;
+      if (btts) {
+        const { syncFootballBtts } = await import("./football.server");
+        await syncFootballBtts(data.eventId, btts);
+      }
+      return { btts, error: null };
     } catch (error) {
       console.error("The Odds API event market fetch failed", error);
       return { btts: null, error: "GG/NG odds are temporarily unavailable." };

@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import type { RealtimeChannel, User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
-import { depositError, slipTotals, withdrawError } from "./rules";
+import { betStakeError, depositError, slipTotals, withdrawError } from "./rules";
 import { useApp, type Sel, type Ticket, type Tx } from "./store";
 
 type DbProfile = { id: string; email: string | null; phone: string | null; balance: number | string; free_bet: number | string | null };
@@ -197,7 +197,9 @@ export async function placeOnlineBet({ stake, sels, kind, free = false }: BetInp
     return { error: "Please log in to place a bet", ticket: null };
   }
   if (!sels.length) return { error: "Add a selection first", ticket: null };
+  if (kind === "virtual") return { error: "Simulated virtual betting has been removed", ticket: null };
   if (kind === "jackpot" ? stake !== 100 : stake < 10) return { error: kind === "jackpot" ? "Jackpot entry is exactly 100 ETB" : "Minimum stake is 10 ETB", ticket: null };
+  if (!free && stake > useApp.getState().balance) return { error: "Insufficient balance. Please deposit.", ticket: null };
   const totals = slipTotals(stake, sels.map((s) => s.odd));
   const { data, error } = await supabase.rpc("place_bet", {
     p_stake: stake,

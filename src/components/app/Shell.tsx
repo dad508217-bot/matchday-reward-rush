@@ -1,11 +1,12 @@
 import { Link, useNavigate } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
 import { Bell, CirclePlus, Copy, Home, Radio, ReceiptText, Search, Spade, Trash2, User, Wallet, X } from "lucide-react";
 import { useState } from "react";
-import { GAMES, LEAGUES, MATCHES, TEAMS, matchTitle } from "@/lib/data";
+import { GAMES, LEAGUES, TEAMS, matchTitle } from "@/lib/data";
 import { useT } from "@/lib/i18n";
 import { TELEGRAM_GROUP, fmt, slipTotals } from "@/lib/rules";
 import { placeOnlineBet } from "@/lib/online";
-import { PRESET_CODES, winnerSel } from "@/lib/sel";
+import { footballMatches, footballQueryOptions } from "@/lib/football";
 import { useApp, type Sel } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { Sheet, SoundToggle, TelegramIcon, btnGhost, btnPrimary, inputCls, useFo } from "./ui";
@@ -131,8 +132,7 @@ export function SlipSheet() {
   const load = () => {
     const s = useApp.getState();
     const k = code.trim().toUpperCase().replace(/^#?/, "#");
-    const preset = PRESET_CODES[k]?.map(([m, p]) => winnerSel(m, p)).filter((x): x is Sel => !!x);
-    const found = s.codes[k] ?? preset;
+    const found = s.codes[k];
     if (!found?.length) return s.toast("error", "Booking code not found");
     useApp.setState({ slip: found });
     s.toast("info", `Booking code ${k} loaded`, `${found.length} selections added`);
@@ -232,6 +232,8 @@ export function SearchModal() {
   const nav = useNavigate();
   const open = useApp((s) => s.ui.search);
   const codes = useApp((s) => s.codes);
+  const football = useQuery(footballQueryOptions);
+  const availableMatches = football.data ? footballMatches(football.data) : [];
   const [q, setQ] = useState("");
   const close = () => { useApp.getState().setUi({ search: false }); setQ(""); };
   const k = q.trim().toLowerCase();
@@ -239,9 +241,8 @@ export function SearchModal() {
   const teams = k ? TEAMS.filter((x) => has(x.name)).slice(0, 6) : [];
   const leagues = k ? LEAGUES.filter((x) => has(x.name) || has(x.short)) : [];
   const games = k ? GAMES.filter((x) => has(x.name)) : [];
-  const matches = k ? MATCHES.filter((m) => has(matchTitle(m)) || leagues.some((l) => l.id === m.league)).slice(0, 8) : [];
-  const allCodes = [...Object.keys(PRESET_CODES), ...Object.keys(codes)];
-  const found = k.length > 2 ? allCodes.filter((c) => has(c)) : [];
+  const matches = k ? availableMatches.filter((m) => has(matchTitle(m)) || leagues.some((l) => l.id === m.league)).slice(0, 8) : [];
+  const found = k.length > 2 ? Object.keys(codes).filter((c) => has(c)) : [];
   const row = "tap flex min-h-12 w-full items-center gap-2 rounded-lg border bg-card px-3 text-left text-sm";
   const go = (fn: () => void) => () => { close(); fn(); };
   const empty = k && !teams.length && !matches.length && !games.length && !found.length;
@@ -249,10 +250,10 @@ export function SearchModal() {
     <Sheet open={open} onClose={close} title={t("Search")} full>
       <div className="relative">
         <Search className="pointer-events-none absolute left-3 top-3.5 size-5 text-muted-foreground" />
-        <input autoFocus aria-label={t("Search")} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Teams, leagues, games, booking codes" className={inputCls + " pl-10"} />
+        <input autoFocus aria-label={t("Search")} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Real teams, leagues, games, booking codes" className={inputCls + " pl-10"} />
       </div>
       <div className="mt-4 space-y-2">
-        {!k && <p className="text-sm text-muted-foreground">Try "Arsenal", "Ethiopian", "Jebena" or "#433-892".</p>}
+        {!k && <p className="text-sm text-muted-foreground">Try "Arsenal", "La Liga" or "Jebena".</p>}
         {empty && <p className="text-sm text-muted-foreground">No results for "{q}".</p>}
         {matches.map((m) => (
           <button key={m.id} type="button" className={row} onClick={go(() => void nav({ to: "/match/$id", params: { id: m.id } }))}>⚽ <span className="truncate">{matchTitle(m)}</span></button>
@@ -266,8 +267,7 @@ export function SearchModal() {
         {found.map((c) => (
           <button key={c} type="button" className={row} onClick={go(() => {
             const s = useApp.getState();
-            const sels = s.codes[c] ?? PRESET_CODES[c]?.map(([m, p]) => winnerSel(m, p)).filter((x): x is Sel => !!x) ?? [];
-            useApp.setState({ slip: sels });
+            useApp.setState({ slip: s.codes[c] ?? [] });
             s.setUi({ slip: true });
           })}>🎟️ <span className="truncate">Booking code {c}</span></button>
         ))}

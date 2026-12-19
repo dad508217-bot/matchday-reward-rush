@@ -61,7 +61,7 @@ function Menu() {
           <button type="button" className={btnGhost + " col-span-2"} onClick={() => useApp.setState({ lang: lang === "en" ? "am" : "en" })}>English / አማርኛ · {lang === "en" ? "EN" : "አማ"}</button>
         </nav>
         {([
-          [["💰", "Wallet", "/wallet"], ["🎁", "Rewards", "/rewards"], ["🤝", "Invite Friends", "/refer"], ["🏆", "Super Jackpot", "/jackpot"], ["⚡", "Virtuals", "/virtuals"]],
+          [["💰", "Wallet", "/wallet"], ["🎁", "Rewards", "/rewards"], ["🤝", "Invite Friends", "/refer"], ["🏆", "Super Jackpot", "/jackpot"]],
           [["🧑‍💼", "Become an Agent", "/agent"], ["💬", "Live Support", "/support"], ["📘", "How to Play & Bet", "/guide"], ["⚙️", "Settings", "/settings"]],
         ] as const).map((grp, i) => (
           <nav key={i} className={`${card} overflow-hidden`}>

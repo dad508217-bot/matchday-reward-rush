@@ -47,6 +47,14 @@ export function slipTotals(stake: number, odds: number[]) {
   return { total, pct, bonus, potential: r2(base + bonus) };
 }
 
+export function betStakeError(stake: number, balance: number, kind: "sport" | "virtual" | "jackpot", free = false): string | null {
+  if (kind === "virtual") return "Simulated virtual betting has been removed";
+  if (kind === "jackpot" && stake !== JACKPOT_ENTRY) return `Jackpot entry is exactly ${JACKPOT_ENTRY} ETB`;
+  if (kind !== "jackpot" && (!Number.isFinite(stake) || stake < 10)) return "Minimum stake is 10 ETB";
+  if (!free && stake > balance) return "Insufficient balance. Please deposit.";
+  return null;
+}
+
 export function depositError(amount: number): string | null {
   if (!Number.isFinite(amount) || amount <= 0) return "Enter an amount";
   if (amount < DEPOSIT_MIN) return `Minimum deposit is ${DEPOSIT_MIN} ETB`;
