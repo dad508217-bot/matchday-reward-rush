@@ -11,6 +11,7 @@ import { boostOdd } from "@/lib/rules";
 import { winnerSel } from "@/lib/sel";
 import ogShare from "@/assets/og-share.jpg.asset.json";
 import { getRequestOrigin } from "@/lib/origin.functions";
+import { footballQueryOptions, useFootball } from "@/lib/football";
 import { useApp } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
@@ -18,7 +19,13 @@ const SHARE_TITLE = "4-3-3 BET | The Winning Formation";
 const SHARE_DESC = "⚽ Live football odds, boosted multi-bets, Jebena Pour, Aviator and more. Play and win in ETB. By KT PLC.";
 
 export const Route = createFileRoute("/")({
-  loader: async () => ({ origin: await getRequestOrigin().catch(() => "") }),
+  loader: async ({ context }) => {
+    const [origin] = await Promise.all([
+      getRequestOrigin().catch(() => ""),
+      context.queryClient.ensureQueryData(footballQueryOptions),
+    ]);
+    return { origin };
+  },
   head: ({ loaderData }) => {
     const img = loaderData?.origin ? `${loaderData.origin}${ogShare.url}` : null;
     return {
@@ -44,6 +51,8 @@ export const Route = createFileRoute("/")({
     };
   },
   component: Index,
+  errorComponent: () => <div className="p-6 text-center"><p className="text-muted-foreground">Football matches could not be loaded.</p><Link to="/" className="mt-3 inline-flex h-11 items-center rounded-lg bg-primary px-4 font-bold text-primary-foreground">Try again</Link></div>,
+  notFoundComponent: () => <div className="p-6 text-center"><Link to="/" className="text-primary">Go home</Link></div>,
 });
 
 const FILTERS = ["All", "Live", "Today", "Tomorrow"] as const;
@@ -146,8 +155,9 @@ function Index() {
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>("All");
   const favLeagues = useApp((s) => s.favLeagues);
   const favTeams = useApp((s) => s.favTeams);
+  const { matches, real, error } = useFootball();
   const isFav = (m: (typeof MATCHES)[number]) => favLeagues.includes(m.league) || favTeams.includes(m.home) || favTeams.includes(m.away);
-  const list = MATCHES.filter((m) => m.sport === sport && (filter === "All" || m.day === filter.toLowerCase()));
+  const list = matches.filter((m) => m.sport === sport && !m.completed && (filter === "All" || m.day === filter.toLowerCase()));
   const pin = <T extends (typeof MATCHES)[number]>(a: T[]) => [...a.filter(isFav), ...a.filter((m) => !isFav(m))];
   const live = pin(list.filter((m) => m.day === "live"));
   const rest = pin(list.filter((m) => m.day !== "live"));
@@ -166,7 +176,8 @@ function Index() {
           <Link to="/casino" className={chip}>{t("Casino")}</Link>
           <button type="button" onClick={() => setSport("basket")} aria-pressed={sport === "basket"} className={cn(chip, sport === "basket" && "border-primary bg-primary font-bold text-primary-foreground shadow-neon")}>🏀 {t("Basketball")}</button>
         </div>
-        {sport === "football" && <SuperBoost />}
+        {error && <p role="status" className="mx-4 rounded-lg border border-gold/50 p-3 text-xs text-muted-foreground">{t("Live provider unavailable; showing saved fixtures.")}</p>}
+        {sport === "football" && !real && <SuperBoost />}
         <div className="px-4"><Seg items={FILTERS} value={filter} onChange={setFilter} /></div>
         {live.length > 0 && (
           <section className="space-y-3 px-4">
@@ -184,7 +195,7 @@ function Index() {
           </section>
         )}
         {!live.length && !rest.length && <p className="px-4 py-8 text-center text-muted-foreground">{t("No matches for this filter.")}</p>}
-        {sport === "football" && <Tips />}
+        {sport === "football" && !real && <Tips />}
       </main>
     </div>
   );

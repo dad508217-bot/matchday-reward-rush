@@ -4,15 +4,20 @@ import { BackBar, BackButton, Crest, FavStar, Odd, Seg, btnPrimary, card, useFo 
 import { MARKET_TABS, getMarkets, league, liveOdds, match, matchTitle, scorerOpts, team, type Match, type Opt } from "@/lib/data";
 import { useT } from "@/lib/i18n";
 import { mkSel } from "@/lib/sel";
+import { footballMatches, footballQueryOptions, useFootball } from "@/lib/football";
+import { getEventBtts } from "@/lib/odds.functions";
+import { boostOdd } from "@/lib/rules";
 import { seo } from "@/lib/seo";
 import { useApp, type LiveState, type Sel } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/match/$id")({
-  loader: ({ params }) => {
-    const m = match(params.id);
+  loader: async ({ params, context }) => {
+    const data = await context.queryClient.ensureQueryData(footballQueryOptions);
+    const m = footballMatches(data).find((x) => x.id === params.id) ?? match(params.id);
     if (!m) throw notFound();
-    return { title: matchTitle(m) };
+    const event = m.external ? await getEventBtts({ data: { sportKey: m.league.slice(4), eventId: m.id } }) : null;
+    return { title: matchTitle(m), btts: event?.btts ?? null };
   },
   head: ({ loaderData }) => seo(loaderData?.title ?? "Match", `All betting markets${loaderData ? ` for ${loaderData.title}` : ""}: 1X2, double chance, goals, corners, handicaps, correct score and Bet Builder.`),
   component: MatchPage,
@@ -123,12 +128,21 @@ function BetBuilder({ m }: { m: Match }) {
 function MatchPage() {
   const { id } = Route.useParams();
   const t = useT();
-  const m = match(id)!;
+  const { matches } = useFootball();
+  const loaderData = Route.useLoaderData();
+  const found = matches.find((x) => x.id === id) ?? match(id)!;
+  const m: Match = found.external && loaderData.btts ? {
+    ...found,
+    realMarkets: [...(found.realMarkets ?? []), { key: "btts", tab: "GG/NG", title: "Both Teams to Score", opts: [
+      { pick: "GG", label: "Yes (GG)", odd: boostOdd(loaderData.btts.yes) },
+      { pick: "NG", label: "No (NG)", odd: boostOdd(loaderData.btts.no) },
+    ] }],
+  } : found;
   const ls = useApp((s) => s.live[id]);
   const favTeams = useApp((s) => s.favTeams);
-  const tabs = m.sport === "basket" ? ["1X2"] : [...MARKET_TABS, "Bet Builder"];
+  const tabs = m.external ? ["1X2", "Over/Under", "GG/NG"] : m.sport === "basket" ? ["1X2"] : [...MARKET_TABS, "Bet Builder"];
   const [tab, setTab] = useState("1X2");
-  const markets = getMarkets(m, ls && m.sport === "football" ? liveOdds(m, ls) : undefined).filter((x) => x.tab === tab);
+  const markets = getMarkets(m, ls && !m.external && m.sport === "football" ? liveOdds(m, ls) : undefined).filter((x) => x.tab === tab);
   const ft = ls?.status === "ft";
   return (
     <div className="min-h-dvh pb-36">
@@ -147,7 +161,7 @@ function MatchPage() {
               <>
                 <p className="text-3xl font-black tabular-nums text-primary">{ls.hs} - {ls.as}</p>
                 <p className="mt-1 flex items-center justify-center gap-1.5 text-sm font-bold">
-                  {!ft && <span className="anim-live size-2 rounded-full bg-live" />} {ft ? "FT" : `${ls.min}'`}
+                  {!ft && <span className="anim-live size-2 rounded-full bg-live" />} {ft ? "FT" : m.external ? "LIVE" : `${ls.min}'`}
                 </p>
               </>
             ) : (
@@ -158,9 +172,9 @@ function MatchPage() {
             )}
           </div>
         </section>
-        {ls && m.sport === "football" && <Pitch m={m} ls={ls} />}
+        {ls && !m.external && m.sport === "football" && <Pitch m={m} ls={ls} />}
         <Seg items={tabs} value={tab} onChange={setTab} />
-        {tab === "Bet Builder" ? <BetBuilder m={m} /> : markets.map((mk) => (
+        {tab === "Bet Builder" ? <BetBuilder m={m} /> : !markets.length ? <p className={`${card} p-5 text-center text-sm text-muted-foreground`}>{t("No real-time odds are available for this market.")}</p> : markets.map((mk) => (
           <section key={mk.title} className={`${card} p-3`}>
             <h2 className="mb-2 text-sm font-bold">{mk.title}</h2>
             <div className={cn("grid gap-2", mk.key === "cs" ? "grid-cols-3" : mk.opts.length === 3 && mk.key === "1x2" ? "grid-cols-3" : mk.opts.length === 3 ? "grid-cols-1" : "grid-cols-2")}>

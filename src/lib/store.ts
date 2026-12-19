@@ -10,10 +10,10 @@ export type Sel = {
   legs?: { market: string; pick: string; label: string }[]; res?: "won" | "lost";
 };
 export type Ticket = {
-  id: string; at: number; kind: "sport" | "virtual" | "jackpot"; stake: number; sels: Sel[]; odds: number; pct: number;
+  id: string; dbId?: string; online?: boolean; at: number; kind: "sport" | "virtual" | "jackpot"; stake: number; sels: Sel[]; odds: number; pct: number;
   potential: number; status: "open" | "won" | "lost" | "cashed"; payout: number; free: boolean;
 };
-export type Tx = { id: string; at: number; type: "Deposit" | "Withdrawal" | "Bet" | "Bet Win" | "Game" | "Game Win" | "Bonus" | "Transfer" | "Cash Out"; amount: number; note: string };
+export type Tx = { id: string; at: number; type: "Deposit" | "Withdrawal" | "Bet" | "Bet Win" | "Game" | "Game Win" | "Bonus" | "Transfer" | "Cash Out"; amount: number; note: string; status?: string; method?: string };
 export type Notif = { id: string; at: number; title: string; body: string; read: boolean };
 export type Toast = { id: string; kind: "goal" | "win" | "info" | "error"; title: string; body: string };
 export type LiveState = Result & { min: number; status: "live" | "ft"; ev: string; side: "h" | "a"; ftAt: number };
@@ -29,8 +29,8 @@ const uid = () => Math.random().toString(36).slice(2, 9);
 const freshDay = (): Day => ({ date: todayStr(), staked: 0, bets: 0, rounds: 0, deposited: 0, claimed: [] });
 
 type State = {
-  balance: number; freeBet: number; freeSpins: number; user: { phone: string; pin: string } | null;
-  lastUser: { phone: string; pin: string } | null; lang: "en" | "am"; oddsFmt: "dec" | "frac"; favTeams: string[]; favLeagues: string[]; favGames: string[];
+  balance: number; freeBet: number; freeSpins: number; user: { id: string; email: string; phone: string } | null;
+  accountError: string | null; lang: "en" | "am"; oddsFmt: "dec" | "frac"; favTeams: string[]; favLeagues: string[]; favGames: string[];
   slip: Sel[]; tickets: Ticket[]; txs: Tx[]; notifs: Notif[]; codes: Record<string, Sel[]>;
   quickOn: boolean; quickAmt: number; dailyLimit: number; day: Day; points: number; cashback: number;
   sound: boolean; lastWheel: string; usedPromos: string[]; refClaimed: string[]; agent: boolean; refCode: string;
@@ -62,7 +62,7 @@ export const cashValue = (t: Ticket) => {
 export const useApp = create<State>()(
   persist(
     (set, get) => ({
-      balance: 12500, freeBet: 0, freeSpins: 0, user: null, lastUser: null, lang: "en", oddsFmt: "dec", favTeams: [], favLeagues: [], favGames: [],
+      balance: 0, freeBet: 0, freeSpins: 0, user: null, accountError: null, lang: "en", oddsFmt: "dec", favTeams: [], favLeagues: [], favGames: [],
       slip: [], tickets: [], txs: [], notifs: [
         { id: "n1", at: 0, title: "Welcome to 4-3-3 BET", body: "Claim your 100% first deposit bonus today.", read: false },
         { id: "n2", at: 0, title: "Promo code", body: "Enter 433WIN in your wallet for a 50 ETB free bet.", read: false },
@@ -201,8 +201,15 @@ export const useApp = create<State>()(
       name: "433bet",
       skipHydration: true,
       partialize: (s) => {
-        const { toasts: _t, live: _l, ui: _u, ...rest } = s;
+        // Auth sessions are owned by Supabase. Never persist a password, profile,
+        // wallet, tickets or transactions in the app's device-storage entry.
+        const { toasts: _t, live: _l, ui: _u, user: _user, balance: _b, freeBet: _f, tickets: _tickets, txs: _txs, accountError: _e, ...rest } = s;
         return rest;
+      },
+      merge: (persisted, current) => {
+        // Also strip account data written by the old device-only version.
+        const { toasts: _t, live: _l, ui: _u, user: _user, lastUser: _last, balance: _b, freeBet: _f, tickets: _tickets, txs: _txs, accountError: _e, ...settings } = (persisted ?? {}) as Partial<State> & { lastUser?: unknown };
+        return { ...current, ...settings, user: null, balance: 0, freeBet: 0, tickets: [], txs: [], accountError: null };
       },
     },
   ),

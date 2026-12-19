@@ -3,8 +3,8 @@ import { Bell, CirclePlus, Copy, Home, Radio, ReceiptText, Search, Spade, Trash2
 import { useState } from "react";
 import { GAMES, LEAGUES, MATCHES, TEAMS, matchTitle } from "@/lib/data";
 import { useT } from "@/lib/i18n";
-import { COUNTRIES } from "@/lib/countries";
-import { TELEGRAM_GROUP, accountId, fmt, passwordError, slipTotals, userLabel, validEmail, validIntlPhone } from "@/lib/rules";
+import { TELEGRAM_GROUP, fmt, slipTotals } from "@/lib/rules";
+import { placeOnlineBet } from "@/lib/online";
 import { PRESET_CODES, winnerSel } from "@/lib/sel";
 import { useApp, type Sel } from "@/lib/store";
 import { cn } from "@/lib/utils";
@@ -113,17 +113,20 @@ export function SlipSheet() {
   const [free, setFree] = useState(false);
   const [code, setCode] = useState("");
   const [made, setMade] = useState("");
+  const [placing, setPlacing] = useState(false);
   const st = Number(stake) || 0;
   const tot = slipTotals(st, slip.map((s) => s.odd));
   const close = () => useApp.getState().setUi({ slip: false });
-  const place = () => {
+  const place = async () => {
     const s = useApp.getState();
-    const err = s.placeTicket(st, slip, "sport", free && freeBet > 0);
-    if (err) return s.toast("error", err);
+    setPlacing(true);
+    const result = await placeOnlineBet({ stake: st, sels: slip, kind: "sport", free: free && freeBet > 0 });
+    setPlacing(false);
+    if (result.error) return s.toast("error", result.error);
     useApp.setState({ slip: [] });
     setMade("");
     close();
-    s.toast("info", "Bet placed ✅", `Stake ${fmt(st)} ETB · Potential win ${fmt(tot.potential)} ETB`);
+    s.toast("info", "Bet placed ✅", `${result.ticket ? `Ticket #${result.ticket.id} · ` : ""}Stake ${fmt(st)} ETB · Potential win ${fmt(tot.potential)} ETB`);
   };
   const load = () => {
     const s = useApp.getState();
@@ -200,7 +203,7 @@ export function SlipSheet() {
               </div>
               <div className="flex justify-between text-base"><dt>{t("Potential Win")}</dt><dd className="font-black text-primary tabular-nums">{fmt(tot.potential)} ETB</dd></div>
             </dl>
-            <button type="button" onClick={place} className={btnPrimary + " w-full"}>{t("PLACE BET")}</button>
+            <button type="button" disabled={placing} onClick={() => void place()} className={btnPrimary + " w-full"}>{placing ? t("Please wait…") : t("PLACE BET")}</button>
           </>
         )}
       </div>
@@ -221,89 +224,6 @@ export function Toasts() {
         </div>
       ))}
     </div>
-  );
-}
-
-export function LoginModal() {
-  const t = useT();
-  const open = useApp((s) => s.ui.login);
-  const [mode, setMode] = useState<"phone" | "email">("phone");
-  const [ci, setCi] = useState(0);
-  const [picking, setPicking] = useState(false);
-  const [cq, setCq] = useState("");
-  const [phone, setPhone] = useState("");
-  const [email, setEmail] = useState("");
-  const [pw, setPw] = useState("");
-  const [err, setErr] = useState("");
-  const c = COUNTRIES[ci] ?? COUNTRIES[0]!;
-  const close = () => { useApp.getState().setUi({ login: false }); setPw(""); setErr(""); setPicking(false); setCq(""); };
-  const submit = () => {
-    const s = useApp.getState();
-    let id: string;
-    if (mode === "phone") {
-      if (!validIntlPhone(c[2], phone)) return setErr(c[2] === "251" ? "Enter 9 digits starting with 9 or 7" : "Enter a valid phone number");
-      id = accountId(c[2], phone);
-    } else {
-      if (!validEmail(email)) return setErr("Enter a valid email address");
-      id = email.trim().toLowerCase();
-    }
-    const e = passwordError(pw, s.lastUser?.phone === id ? s.lastUser.pin : null);
-    if (e) return setErr(e);
-    const u = { phone: id, pin: pw };
-    useApp.setState({ user: u, lastUser: u, refCode: s.refCode || `433${id.replace(/[^a-z0-9]/gi, "").slice(-4).toUpperCase()}` });
-    s.toast("info", "Welcome to 4-3-3 BET", userLabel(id));
-    close();
-  };
-  const k = cq.trim().toLowerCase().replace(/^\+/, "");
-  const found = COUNTRIES.map((x, i) => [x, i] as const).filter(([x]) => !k || x[1].toLowerCase().includes(k) || x[2].startsWith(k));
-  const tabCls = (on: boolean) => cn("tap h-11 rounded-lg border text-sm font-bold", on ? "border-primary bg-primary/15 text-primary" : "bg-surface");
-  return (
-    <Sheet open={open} onClose={close} title={t("Login / Register")}>
-      <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); submit(); }}>
-        <div className="grid grid-cols-2 gap-2">
-          <button type="button" aria-pressed={mode === "phone"} onClick={() => { setMode("phone"); setErr(""); }} className={tabCls(mode === "phone")}>📱 {t("Phone")}</button>
-          <button type="button" aria-pressed={mode === "email"} onClick={() => { setMode("email"); setErr(""); }} className={tabCls(mode === "email")}>✉️ {t("Email")}</button>
-        </div>
-        {mode === "phone" ? (
-          <div>
-            <label htmlFor="lg-phone" className="mb-1 block text-sm text-muted-foreground">{t("Phone number")}</label>
-            <div className="flex gap-2">
-              <button type="button" aria-expanded={picking} aria-label={`Country code: ${c[1]} +${c[2]}`} onClick={() => setPicking((v) => !v)}
-                className="tap flex h-12 shrink-0 items-center gap-1 rounded-lg border bg-secondary px-3 font-bold">{c[0]} +{c[2]} <span className="text-xs text-muted-foreground">▾</span></button>
-              <input id="lg-phone" inputMode="numeric" autoComplete="tel-national" maxLength={c[2] === "251" ? 9 : 12} placeholder={c[2] === "251" ? "9XX XXX XXX" : "Phone number"} value={phone} onChange={(e) => setPhone(e.target.value.replace(/\D/g, ""))} className={inputCls + " min-w-0"} />
-            </div>
-            {picking && (
-              <div className="mt-2 rounded-lg border bg-card p-2">
-                <input autoFocus aria-label={t("Search country")} placeholder={t("Search country")} value={cq} onChange={(e) => setCq(e.target.value)} className={inputCls + " h-11"} />
-                <ul className="mt-2 max-h-52 overflow-y-auto overscroll-contain">
-                  {found.map(([x, i]) => (
-                    <li key={x[1]}>
-                      <button type="button" onClick={() => { setCi(i); setPicking(false); setCq(""); setPhone(""); setErr(""); }}
-                        className={cn("tap flex h-11 w-full items-center gap-2 rounded-md px-2 text-left text-sm", i === ci && "bg-primary/15 text-primary")}>
-                        <span>{x[0]}</span><span className="min-w-0 flex-1 truncate">{x[1]}</span><b className="tabular-nums">+{x[2]}</b>
-                      </button>
-                    </li>
-                  ))}
-                  {!found.length && <li className="p-3 text-center text-sm text-muted-foreground">—</li>}
-                </ul>
-              </div>
-            )}
-          </div>
-        ) : (
-          <div>
-            <label htmlFor="lg-email" className="mb-1 block text-sm text-muted-foreground">{t("Email address")}</label>
-            <input id="lg-email" type="email" inputMode="email" autoComplete="email" placeholder="name@gmail.com" value={email} onChange={(e) => setEmail(e.target.value)} className={inputCls} />
-          </div>
-        )}
-        <div>
-          <label htmlFor="lg-pw" className="mb-1 block text-sm text-muted-foreground">{t("Password")}</label>
-          <input id="lg-pw" type="password" autoComplete="current-password" placeholder="••••••" value={pw} onChange={(e) => setPw(e.target.value)} className={inputCls} />
-        </div>
-        {err && <p role="alert" className="text-sm text-destructive">{t(err)}</p>}
-        <button type="submit" className={btnPrimary + " w-full"}>{t("Continue")}</button>
-        <p className="text-center text-xs text-muted-foreground">{t("New here? Your account is created automatically. 18+ only.")}</p>
-      </form>
-    </Sheet>
   );
 }
 

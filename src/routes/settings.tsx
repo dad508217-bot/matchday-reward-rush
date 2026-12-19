@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { Page, btnPrimary, card, inputCls } from "@/components/app/ui";
+import { supabase } from "@/integrations/supabase/client";
 import { useT } from "@/lib/i18n";
 import { validPassword } from "@/lib/rules";
 import { seo } from "@/lib/seo";
@@ -31,11 +32,15 @@ function Settings() {
   const [oldPin, setOldPin] = useState("");
   const [newPin, setNewPin] = useState("");
   const [pinMsg, setPinMsg] = useState<{ ok: boolean; text: string } | null>(null);
-  const savePin = () => {
+  const [savingPassword, setSavingPassword] = useState(false);
+  const savePin = async () => {
     if (!user) return useApp.getState().setUi({ login: true });
-    if (oldPin !== user.pin) return setPinMsg({ ok: false, text: "Current password is wrong" });
+    if (!oldPin) return setPinMsg({ ok: false, text: "Enter your current password" });
     if (!validPassword(newPin)) return setPinMsg({ ok: false, text: "New password must be at least 6 characters" });
-    useApp.setState({ user: { ...user, pin: newPin }, lastUser: { ...user, pin: newPin } });
+    setSavingPassword(true);
+    const { error } = await supabase.auth.updateUser({ password: newPin, current_password: oldPin });
+    setSavingPassword(false);
+    if (error) return setPinMsg({ ok: false, text: error.message });
     setOldPin(""); setNewPin("");
     setPinMsg({ ok: true, text: "Password updated" });
   };
@@ -56,7 +61,7 @@ function Settings() {
         <input aria-label="Current password" type="password" autoComplete="current-password" placeholder="Current password" value={oldPin} onChange={(e) => setOldPin(e.target.value)} className={inputCls} />
         <input aria-label="New password" type="password" autoComplete="new-password" placeholder="New password (6+ characters)" value={newPin} onChange={(e) => setNewPin(e.target.value)} className={inputCls} />
         {pinMsg && <p role={pinMsg.ok ? "status" : "alert"} className={pinMsg.ok ? "text-sm text-primary" : "text-sm text-destructive"}>{pinMsg.text}</p>}
-        <button type="button" className={btnPrimary + " w-full"} onClick={savePin}>{t("Save")}</button>
+        <button type="button" disabled={savingPassword} className={btnPrimary + " w-full"} onClick={() => void savePin()}>{savingPassword ? t("Please wait…") : t("Save")}</button>
       </section>
     </Page>
   );

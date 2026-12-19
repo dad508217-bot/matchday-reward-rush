@@ -6,13 +6,17 @@ import { TopBar } from "@/components/app/Shell";
 import { Crest, Seg, card } from "@/components/app/ui";
 import { LEAGUES, MATCHES, league, standings, team } from "@/lib/data";
 import { useT } from "@/lib/i18n";
+import { footballQueryOptions, useFootball } from "@/lib/football";
 import { seo } from "@/lib/seo";
 import { useApp } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/live")({
-  head: () => seo("Live Matches, Scores & Tables", "Live football odds with 1-click Quick Bet, real-time scores, scorers and league tables for EPL, La Liga, UCL and Ethiopian Premier League."),
+  loader: ({ context }) => context.queryClient.ensureQueryData(footballQueryOptions),
+  head: () => seo("Live Matches, Scores & Tables", "Real football odds with 1-click Quick Bet, live scores and league tables for EPL, La Liga and the UEFA Champions League."),
   component: LivePage,
+  errorComponent: () => <div className="p-6 text-center text-muted-foreground">Live matches could not be loaded.</div>,
+  notFoundComponent: () => <div className="p-6 text-center text-muted-foreground">Match not found.</div>,
 });
 
 const TABS = ["Matches", "Live Scores", "Tables"] as const;
@@ -25,11 +29,13 @@ function LivePage() {
   const live = useApp((s) => s.live);
   const quickOn = useApp((s) => s.quickOn);
   const quickAmt = useApp((s) => s.quickAmt);
-  const liveMatches = MATCHES.filter((m) => m.day === "live");
+  const { matches, real, error } = useFootball();
+  const liveMatches = matches.filter((m) => m.day === "live");
   return (
     <div className="pb-36">
       <TopBar />
       <main className="space-y-4 p-4">
+        {error && <p role="status" className="rounded-lg border border-gold/50 p-3 text-xs text-muted-foreground">{t("Live provider unavailable; showing saved fixtures.")}</p>}
         <Seg items={TABS} value={tab} onChange={setTab} />
         {tab === "Matches" && (
           <>
@@ -71,8 +77,8 @@ function LivePage() {
                 </div>
               );
             })}
-            <h2 className="pt-2 text-sm font-bold uppercase text-muted-foreground">Full time</h2>
-            {FT.map(([h, hs, as, a]) => (
+            {!real && <h2 className="pt-2 text-sm font-bold uppercase text-muted-foreground">Full time</h2>}
+            {!real && FT.map(([h, hs, as, a]) => (
               <div key={h} className={`${card} grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 p-3 text-sm font-semibold`}>
                 <span className="truncate">{team(h).name}</span>
                 <span className="font-black tabular-nums">{hs} - {as}</span>

@@ -30,6 +30,16 @@ const AM: Record<string, string> = {
   "Enter a valid phone number": "ትክክለኛ ስልክ ቁጥር ያስገቡ", "Enter 9 digits starting with 9 or 7": "በ9 ወይም በ7 የሚጀምር 9 አሃዝ ያስገቡ",
   "New here? Your account is created automatically. 18+ only.": "አዲስ ነዎት? መለያዎ በራስ-ሰር ይፈጠራል። ከ18 ዓመት በላይ ብቻ።", "No matches for this filter.": "ለዚህ ማጣሪያ ጨዋታ የለም።",
   "Copy Link": "ሊንክ ቅዳ", "Featured Games": "ተመራጭ ጨዋታዎች", "Big Matches Today": "የዛሬ ትልልቅ ጨዋታዎች", "PLAY NOW": "አሁን ተጫወት", "JOIN NOW": "አሁን ተቀላቀል",
+  "Sign in": "ግባ", "Create account": "መለያ ፍጠር", "Please wait…": "እባክዎ ይጠብቁ…", "Account actions": "የመለያ እርምጃዎች", "My Bets History": "የውርርዶቼ ታሪክ",
+  "Check your email to confirm your account. Then return here and sign in.": "መለያዎን ለማረጋገጥ ኢሜይልዎን ይፈትሹ። ከዚያ እዚህ ተመልሰው ይግቡ።",
+  "Your password is secured by Supabase and is never saved on this device. 18+ only.": "የይለፍ ቃልዎ በSupabase የተጠበቀ ነው እና በዚህ ስልክ ላይ አይቀመጥም። ከ18 ዓመት በላይ ብቻ።",
+  "Sign in to see your active and past tickets.": "ንቁ እና ያለፉ ውርርዶችዎን ለማየት ይግቡ።", "Sign in to deposit, withdraw and view your transaction history.": "ገንዘብ ለማስገባት፣ ለማውጣት እና የግብይት ታሪክዎን ለማየት ይግቡ።",
+  "Choose payment method": "የክፍያ ዘዴ ይምረጡ", Amount: "መጠን", "Receiving phone or account number": "የሚቀበል ስልክ ወይም የባንክ ቁጥር",
+  "Upload Payment Screenshot": "የክፍያ ደረሰኝ (Screenshot) ያስገቡ", "Submit deposit": "የማስገቢያ ጥያቄ ላክ", "Request withdrawal": "የማውጫ ጥያቄ ላክ",
+  "Send your deposit to one of these accounts, then upload the payment screenshot below.": "ገንዘብዎን ከነዚህ ሒሳቦች ወደ አንዱ ይላኩ፣ ከዚያ የክፍያ ደረሰኝ ፎቶ በታች ያስገቡ።",
+  "Done! Your payment screenshot has been received. Your balance will be credited shortly after review.": "ተጠናቋል! የክፍያ ደረሰኝዎ ደርሶናል። ክፍያው ከጸደቀ በኋላ ሒሳብዎ በቅርቡ ይጨምራል።",
+  "Withdrawal request received. It is now awaiting review.": "የማውጫ ጥያቄዎ ደርሶናል፤ አሁን ግምገማን ይጠብቃል።", "Pending review": "ግምገማን ይጠብቃል", "No transactions yet.": "እስካሁን ግብይት የለም።",
+  "Copied!": "ተቀድቷል!", "Live provider unavailable; showing saved fixtures.": "የቀጥታ መረጃ አገልግሎቱ አልተገኘም፤ የተቀመጡ ጨዋታዎች ይታያሉ።", "No real-time odds are available for this market.": "ለዚህ ገበያ የቀጥታ ኦዶች አልተገኙም።",
 };
 
 export function useT() {

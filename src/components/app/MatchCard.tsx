@@ -10,7 +10,7 @@ export function MatchCard({ m }: { m: Match }) {
   const ls = useApp((s) => s.live[m.id]);
   const fav = useApp((s) => s.favLeagues.includes(m.league));
   const l = useL();
-  const mk = getMarkets(m, ls && m.sport === "football" ? liveOdds(m, ls) : undefined)[0]!;
+  const mk = getMarkets(m, ls && !m.external && m.sport === "football" ? liveOdds(m, ls) : undefined).find((x) => x.key === "1x2");
   const ft = ls?.status === "ft";
   return (
     <article className={`${card} overflow-hidden`} style={{ contentVisibility: "auto", containIntrinsicSize: "0 190px" }}>
@@ -18,7 +18,7 @@ export function MatchCard({ m }: { m: Match }) {
         <Trophy className="size-4 shrink-0" />
         <span className="min-w-0 flex-1 truncate">{league(m.league).name}</span>
         {ls ? (
-          <span className={ft ? "font-bold" : "font-bold text-primary"}>{ft ? "FT" : `${ls.min}'`}</span>
+          <span className={ft ? "font-bold" : "font-bold text-primary"}>{ft ? "FT" : m.external ? "LIVE" : `${ls.min}'`}</span>
         ) : (
           <span className="shrink-0">{l.ko(m.day, m.time)}</span>
         )}
@@ -38,9 +38,10 @@ export function MatchCard({ m }: { m: Match }) {
         <Crest id={m.away} />
       </div>
       <div className="flex gap-2 p-3">
-        {mk.opts.map((o) => (
+        {mk?.opts.map((o) => (
           <Odd key={o.pick} sel={mkSel(m, mk, o)} short={o.pick} disabled={ft} />
         ))}
+        {!mk && <p className="w-full text-center text-xs text-muted-foreground">Odds unavailable for this match</p>}
       </div>
     </article>
   );

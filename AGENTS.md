@@ -30,12 +30,12 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Project rules
-- App state (wallet, tickets, settings) lives in the zustand store `src/lib/store.ts`, persisted on the device with `skipHydration` and rehydrated in `useEngine`. Why: the owner chose on-device accounts for now; SSR must render defaults.
+- Supabase owns auth sessions, profiles, wallet balances, online tickets and transactions; `src/lib/online.ts` synchronizes them into the zustand store, while only settings/favourites persist on the device. Wallet writes go through the atomic SQL functions in `supabase-setup.sql`; never let the local engine settle an `online` ticket. Why: the owner moved accounts online and client-side settlement must not credit real balances.
 - Money and betting rules (limits, odds boost, bonus tiers, promo codes) are pure functions/constants in `src/lib/rules.ts`, covered by `src/test/rules.test.ts`. Why: one place to change a rule and test it.
 - Match data, market pricing and settlement (`judge`) are in `src/lib/data.ts`; the live clock and ticket settlement are in `src/lib/engine.ts`. No `Math.random()` or `Date` at module scope or in render. Why: Workers and hydration.
 - Shared UI is in `src/components/app/ui.tsx`; inner pages use `<Page title>` (Back button + balance), tab pages use `<TopBar />`. Full-screen games use `GameShell`. Why: every inner screen must have the Back button.
 - Game animation frames write a `--p` CSS variable and text via refs, moving elements only with transforms. Why: 60fps on phones.
 - UI text goes through `useT()`; add Amharic strings to the dictionary in `src/lib/i18n.ts`. Team names, "to win" labels and kick-off times go through `useL()`.
-- Sign-in checks (`accountId`, `passwordError`) live in `src/lib/rules.ts`; the account id is stored in `user.phone` and the password in `user.pin` (names kept so saved devices still load).
+- Sign-in uses Supabase email/password; the worldwide phone number is profile metadata only until phone auth is enabled in the owner's Supabase project. Never persist passwords in zustand. Why: Supabase Auth owns credentials and email confirmation is enabled.
 - The home route's share image is the CDN asset `src/assets/og-share.jpg.asset.json`, made absolute with `getRequestOrigin` (`src/lib/origin.functions.ts`) in its loader. Why: link previews need a full https URL and hosts must not be hardcoded.
 - Club badges are fixed image URLs by team id in `src/lib/badges.ts`; `Crest` falls back to the drawn crest when a team has none or the image fails. Never look badges up from an API at runtime. Why: the free lookup is rate-limited and returns wrong clubs for loose names.

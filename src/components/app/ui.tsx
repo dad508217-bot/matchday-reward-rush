@@ -2,9 +2,10 @@ import { Link, useCanGoBack, useRouter } from "@tanstack/react-router";
 import { ArrowLeft, Star, Volume2, VolumeX, Wallet } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { BADGES } from "@/lib/badges";
-import { team } from "@/lib/data";
+import { hash, team } from "@/lib/data";
 import { useT } from "@/lib/i18n";
 import { fmt, toFraction } from "@/lib/rules";
+import { placeOnlineBet } from "@/lib/online";
 import { setSound } from "@/lib/sound";
 import { useApp, type Sel } from "@/lib/store";
 import { cn } from "@/lib/utils";
@@ -76,7 +77,7 @@ export function Crest({ id, size = 36, link = true }: { id: string; size?: numbe
   const badge = BADGES[id];
   const [failed, setFailed] = useState(false);
   const kind = (id.charCodeAt(0) + id.charCodeAt(id.length - 1)) % 4;
-  const clip = `crest-${id}`;
+  const clip = `crest-${hash(id)}`;
   const light = lum(t.c1) > 0.6;
   const visual = badge && !failed ? (
     <img src={`${badge}/small`} alt={`${t.name} logo`} width={size} height={size} loading="lazy" decoding="async" onError={() => setFailed(true)}
@@ -113,19 +114,22 @@ export function useFo() {
 
 export function Odd({ sel, short, disabled, was }: { sel: Sel; short: string; disabled?: boolean; was?: number }) {
   const on = useApp((s) => s.slip.some((x) => x.key === sel.key));
+  const [placing, setPlacing] = useState(false);
   const fo = useFo();
-  const click = () => {
+  const click = async () => {
     const s = useApp.getState();
     if (s.quickOn && s.live[sel.matchId]) {
-      const err = s.placeTicket(s.quickAmt, [sel], "sport");
-      if (err) s.toast("error", err);
-      else s.toast("info", "Quick Bet placed", `${s.quickAmt} ETB · ${sel.label} @ ${sel.odd.toFixed(2)}`);
+      setPlacing(true);
+      const result = await placeOnlineBet({ stake: s.quickAmt, sels: [sel], kind: "sport" });
+      setPlacing(false);
+      if (result.error) s.toast("error", result.error);
+      else s.toast("info", "Quick Bet placed", `${result.ticket ? `#${result.ticket.id} · ` : ""}${s.quickAmt} ETB · ${sel.label} @ ${sel.odd.toFixed(2)}`);
       return;
     }
     s.toggleSel(sel);
   };
   return (
-    <button type="button" disabled={disabled} onClick={click} aria-pressed={on}
+    <button type="button" disabled={disabled || placing} onClick={() => void click()} aria-pressed={on}
       className={cn("tap flex h-12 min-w-0 flex-1 items-center justify-between gap-2 rounded-lg border px-3 text-sm disabled:opacity-40",
         on ? "border-primary bg-primary/15 shadow-neon" : "bg-surface")}>
       <span className="truncate text-muted-foreground">{short}</span>

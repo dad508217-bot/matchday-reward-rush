@@ -15,12 +15,13 @@ export const TELEGRAM_GROUP = "https://t.me/433betting";
 export const TELEGRAM_CHANNEL = "https://t.me/433bet_official";
 /** Official accounts players send deposits to. */
 export const RECEIVING_ACCOUNTS = [
-  { bank: "Commercial Bank of Ethiopia (CBE)", number: "1000547830974", name: "Kalab" },
-  { bank: "Telebirr", number: "0913949113", name: "tizita" },
-  { bank: "Telebirr", number: "0961997818", name: "tizita" },
-  { bank: "M-Pesa", number: "0704648088", name: "Kalab" },
+  { method: "Telebirr", bank: "Telebirr", number: "0913949113", name: "Kalab Alelegn" },
+  { method: "Telebirr", bank: "Telebirr", number: "0961997818", name: "Tizita Tesema" },
+  { method: "CBE", bank: "Commercial Bank of Ethiopia (CBE)", number: "1000547830974", name: "Kalab Alelegn" },
+  { method: "Bank of Abyssinia", bank: "Bank of Abyssinia", number: "144898238", name: "Kalab Alelegn" },
 ] as const;
 export const PASSWORD_MIN = 6;
+export const PAYMENT_METHODS = ["Telebirr", "CBE", "Bank of Abyssinia"] as const;
 export const METHODS = ["Telebirr", "CBE Birr", "Chapa", "Amole", "M-Pesa"] as const;
 export const PROMO_CODES: Record<string, number> = { "433WIN": 50, BUNA25: 25, SELAM10: 10 };
 
@@ -70,11 +71,6 @@ export const validEmail = (e: string) => /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(e.
 export const validPassword = (p: string) => p.length >= PASSWORD_MIN;
 /** Account id kept for a phone sign-in: Ethiopian numbers stay as their 9 digits. */
 export const accountId = (code: string, phone: string) => (code === "251" ? phone : `+${code} ${phone}`);
-/** Sign-in password check: a known account needs its saved password, a new one needs 6+ characters. */
-export function passwordError(password: string, saved: string | null): string | null {
-  if (saved !== null) return password === saved ? null : "Wrong password for this account";
-  return validPassword(password) ? null : `Password must be at least ${PASSWORD_MIN} characters`;
-}
 /** How an account id is shown: older accounts hold only the 9 Ethiopian digits. */
 export const userLabel = (id: string) => (/^\d{9}$/.test(id) ? `+251 ${id}` : id);
 

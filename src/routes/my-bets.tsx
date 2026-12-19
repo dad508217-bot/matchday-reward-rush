@@ -5,6 +5,7 @@ import { TopBar } from "@/components/app/Shell";
 import { Seg, Sheet, btnGhost, btnGold, btnPrimary, card, inputCls } from "@/components/app/ui";
 import { useL, useT } from "@/lib/i18n";
 import { fmt } from "@/lib/rules";
+import { cashOutOnline } from "@/lib/online";
 import { seo } from "@/lib/seo";
 import { cashValue, useApp, type Ticket } from "@/lib/store";
 import { cn } from "@/lib/utils";
@@ -52,6 +53,9 @@ function MyBets() {
   const l = useL();
   const [openIds, setOpenIds] = useState<string[]>([]);
   const tickets = useApp((s) => s.tickets);
+  const user = useApp((s) => s.user);
+  const accountError = useApp((s) => s.accountError);
+  const [cashing, setCashing] = useState<string | null>(null);
   const [tab, setTab] = useState<(typeof TABS)[number]>("All");
   const [q, setQ] = useState("");
   const [checked, setChecked] = useState<Ticket | "none" | null>(null);
@@ -65,7 +69,14 @@ function MyBets() {
     <div className="pb-36">
       <TopBar />
       <main className="space-y-4 p-4">
-        <section className={`${card} p-3`}>
+        {!user && (
+          <section className={`${card} space-y-3 p-5 text-center`}>
+            <p className="text-sm text-muted-foreground">{t("Sign in to see your active and past tickets.")}</p>
+            <button type="button" className={btnPrimary + " w-full"} onClick={() => useApp.getState().setUi({ login: true })}>{t("Login / Register")}</button>
+          </section>
+        )}
+        {accountError && <p role="alert" className={`${card} border-destructive p-3 text-sm text-destructive`}>{accountError}</p>}
+        {user && <section className={`${card} p-3`}>
           <h2 className="mb-2 text-sm font-bold">{t("Check Ticket")}</h2>
           <div className="flex gap-2">
             <input aria-label="Ticket ID" value={q} onChange={(e) => setQ(e.target.value)} placeholder="433-123456" className={inputCls} />
@@ -78,9 +89,9 @@ function MyBets() {
               <span className="text-muted-foreground">{fmt(checked.status === "open" ? checked.potential : checked.payout)} ETB</span>
             </p>
           )}
-        </section>
-        <Seg items={TABS} value={tab} onChange={setTab} />
-        {!list.length && <p className="py-10 text-center text-muted-foreground">{t("No bets yet")}</p>}
+        </section>}
+        {user && <Seg items={TABS} value={tab} onChange={setTab} />}
+        {user && !list.length && <p className="py-10 text-center text-muted-foreground">{t("No bets yet")}</p>}
         {list.map((tk) => {
           const cv = cashValue(tk);
           const all = openIds.includes(tk.id);
@@ -112,7 +123,14 @@ function MyBets() {
                 <span className="text-muted-foreground">{t("Stake")} <b className="text-foreground">{fmt(tk.stake)}</b></span>
                 <span className="text-muted-foreground">{tk.status === "open" ? t("Potential Win") : t("Payout")} <b className="text-primary">{fmt(tk.status === "open" ? tk.potential : tk.payout)} ETB</b></span>
               </div>
-              {cv > 0 && <button type="button" onClick={() => useApp.getState().cashOut(tk.id)} className={btnPrimary + " mt-3 w-full"}>{t("CASH OUT")} ({fmt(cv)} ETB)</button>}
+              {cv > 0 && <button type="button" disabled={cashing === tk.id} onClick={() => {
+                setCashing(tk.id);
+                void cashOutOnline(tk).then((error) => {
+                  setCashing(null);
+                  if (error) useApp.getState().toast("error", error);
+                  else useApp.getState().toast("win", "Cashed out", `${fmt(cv)} ETB added to your wallet`);
+                });
+              }} className={btnPrimary + " mt-3 w-full"}>{cashing === tk.id ? t("Please wait…") : `${t("CASH OUT")} (${fmt(cv)} ETB)`}</button>}
               {tk.status === "won" && <button type="button" onClick={() => setShare(tk)} className={btnGold + " mt-3 w-full"}><Share2 className="size-4" /> {t("Share Win")}</button>}
             </article>
           );

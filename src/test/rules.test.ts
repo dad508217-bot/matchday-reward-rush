@@ -72,12 +72,11 @@ describe("Sign-in", () => {
     expect(validEmail("abebe@gmail.com")).toBe(true);
     expect(validEmail("abebe@gmail")).toBe(false);
   });
-  it("asks a new account for 6+ characters and a known account for its saved password", async () => {
-    const { passwordError } = await import("@/lib/rules");
-    expect(passwordError("12345", null)).toBe("Password must be at least 6 characters");
-    expect(passwordError("123456", null)).toBeNull();
-    expect(passwordError("1234", "1234")).toBeNull();
-    expect(passwordError("abcdef", "1234")).toBe("Wrong password for this account");
+  it("requires a Supabase password of at least 6 characters", async () => {
+    const { validPassword } = await import("@/lib/rules");
+    expect(validPassword("12345")).toBe(false);
+    expect(validPassword("123456")).toBe(true);
+    expect(validPassword("abcdef")).toBe(true);
   });
 });
 

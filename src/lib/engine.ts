@@ -14,7 +14,9 @@ export function settleAll() {
   };
   let changed = false;
   const tickets = s.tickets.map((t) => {
-    if (t.status !== "open") return t;
+    // Online tickets are settled only by their database row; the device clock
+    // must never credit a real wallet.
+    if (t.online || t.status !== "open") return t;
     let touched = false;
     const sels = t.sels.map((x) => {
       if (x.res) return x;

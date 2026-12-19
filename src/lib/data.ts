@@ -36,7 +36,18 @@ export const TEAMS: Team[] = [
   T("gsw", "Golden State", "GSW", "#1d428a", "#ffc72c", "Curry,Butler,Green"),
   T("mia", "Miami Heat", "MIA", "#98002e", "#f9a01b", "Adebayo,Herro,Wiggins"),
 ];
-export const team = (id: string): Team => TEAMS.find((t) => t.id === id) ?? TEAMS[0]!;
+export const team = (id: string): Team => {
+  const known = TEAMS.find((t) => t.id === id);
+  if (known) return known;
+  if (id.startsWith("ext:")) {
+    const name = id.slice(4);
+    const palette = [["#147a3c", "#f1c40f"], ["#2456a6", "#ffffff"], ["#8d2434", "#f2d16b"], ["#59358f", "#ffffff"]] as const;
+    const colours = palette[hash(id) % palette.length] ?? palette[0];
+    const short = name.split(/\s+/).map((x) => x[0] ?? "").join("").slice(0, 3).toUpperCase() || "FC";
+    return { id, name, short, c1: colours[0], c2: colours[1], players: [] };
+  }
+  return TEAMS[0]!;
+};
 
 export type League = { id: string; name: string; short: string };
 export const LEAGUES: League[] = [
@@ -46,12 +57,22 @@ export const LEAGUES: League[] = [
   { id: "eth", name: "Ethiopian Premier League", short: "ETH" },
   { id: "nba", name: "NBA", short: "NBA" },
 ];
-export const league = (id: string): League => LEAGUES.find((l) => l.id === id) ?? LEAGUES[0]!;
+export const league = (id: string): League => {
+  const known = LEAGUES.find((l) => l.id === id);
+  if (known) return known;
+  const names: Record<string, string> = {
+    "api:soccer_epl": "English Premier League",
+    "api:soccer_spain_la_liga": "La Liga",
+    "api:soccer_uefa_champs_league": "UEFA Champions League",
+  };
+  return { id, name: names[id] ?? "Football", short: names[id] ?? "Football" };
+};
 
 export type Match = {
   id: string; sport: "football" | "basket"; league: string; home: string; away: string;
   day: "live" | "today" | "tomorrow"; time: string; odds: [number, number, number];
   init?: { min: number; hs: number; as: number; cor: number; scorers: string[] }; superBoost?: number;
+  external?: boolean; completed?: boolean; commenceTime?: string; realMarkets?: Market[];
 };
 const M = (id: string, lg: string, home: string, away: string, day: Match["day"], time: string, odds: [number, number, number], extra: Partial<Match> = {}): Match => ({
   id, sport: lg === "nba" ? "basket" : "football", league: lg, home, away, day, time, odds, ...extra,
@@ -113,6 +134,7 @@ function scoreGrid(m: Match) {
 }
 
 export function getMarkets(m: Match, liveOdds?: [number, number, number]): Market[] {
+  if (m.realMarkets) return m.realMarkets;
   const H = team(m.home).name;
   const A = team(m.away).name;
   const [o1, ox, o2] = liveOdds ?? [boostOdd(m.odds[0]), m.odds[1] ? boostOdd(m.odds[1]) : 0, boostOdd(m.odds[2])];

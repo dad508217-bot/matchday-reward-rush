@@ -12,8 +12,10 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { BottomNav, LoginModal, NotifPanel, SearchModal, SlipPill, SlipSheet, Toasts } from "../components/app/Shell";
+import { BottomNav, NotifPanel, SearchModal, SlipPill, SlipSheet, Toasts } from "../components/app/Shell";
+import { LoginModal } from "../components/app/LoginModal";
 import { useEngine } from "../lib/engine";
+import { useOnlineAccount } from "../lib/online";
 
 function NotFoundComponent() {
   return (
@@ -137,6 +139,7 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   useEngine();
+  useOnlineAccount();
 
   return (
     <QueryClientProvider client={queryClient}>

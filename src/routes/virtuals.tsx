@@ -4,6 +4,7 @@ import { Page, card, useFo } from "@/components/app/ui";
 import { StakeControl } from "@/components/app/games/common";
 import { V_BET, V_END, V_ROUND, virtualRound } from "@/lib/data";
 import { settleAll } from "@/lib/engine";
+import { placeOnlineBet } from "@/lib/online";
 import { useT } from "@/lib/i18n";
 import { seo } from "@/lib/seo";
 import { useApp } from "@/lib/store";
@@ -18,6 +19,7 @@ function Virtuals() {
   const fo = useFo();
   const [now, setNow] = useState(0);
   const [stake, setStake] = useState(50);
+  const [placing, setPlacing] = useState(false);
   const tickets = useApp((s) => s.tickets);
   useEffect(() => {
     setNow(Date.now());
@@ -33,11 +35,13 @@ function Virtuals() {
   const open = betting ? round : round + 1;
   const openFx = virtualRound(open);
   const secsToKick = Math.ceil(((betting ? V_BET - tt : V_ROUND - tt + V_BET)) / 1000);
-  const bet = (fx: (typeof cur)[number], pick: string, odd: number, label: string) => {
+  const bet = async (fx: (typeof cur)[number], pick: string, odd: number, label: string) => {
     const s = useApp.getState();
-    const err = s.placeTicket(stake, [{ key: `${fx.id}|1x2|${pick}`, matchId: fx.id, title: `${fx.home} vs ${fx.away} (Virtual)`, market: "1x2", pick, label: `1X2: ${label}`, odd }], "virtual");
-    if (err) s.toast("error", err);
-    else s.toast("info", "Virtual bet placed", `${stake} ETB · ${label} @ ${odd.toFixed(2)}`);
+    setPlacing(true);
+    const result = await placeOnlineBet({ stake, sels: [{ key: `${fx.id}|1x2|${pick}`, matchId: fx.id, title: `${fx.home} vs ${fx.away} (Virtual)`, market: "1x2", pick, label: `1X2: ${label}`, odd }], kind: "virtual" });
+    setPlacing(false);
+    if (result.error) s.toast("error", result.error);
+    else s.toast("info", "Virtual bet placed", `${result.ticket ? `#${result.ticket.id} · ` : ""}${stake} ETB · ${label} @ ${odd.toFixed(2)}`);
   };
   const mine = (id: string) => tickets.filter((x) => x.sels.some((y) => y.matchId === id));
   return (
@@ -75,7 +79,7 @@ function Virtuals() {
             <p className="mb-2 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] gap-2 text-sm font-semibold"><span className="truncate">{fx.home}</span><span className="text-xs text-muted-foreground">VS</span><span className="truncate text-right">{fx.away}</span></p>
             <div className="grid grid-cols-3 gap-2">
               {(["1", "X", "2"] as const).map((p, i) => (
-                <button key={p} type="button" onClick={() => bet(fx, p, fx.odds[i] ?? 2, p === "1" ? fx.home : p === "2" ? fx.away : "Draw")}
+                <button key={p} type="button" disabled={placing} onClick={() => void bet(fx, p, fx.odds[i] ?? 2, p === "1" ? fx.home : p === "2" ? fx.away : "Draw")}
                   className="tap flex h-12 items-center justify-between rounded-lg border bg-surface px-3 text-sm"><span className="text-muted-foreground">{p}</span><b className="tabular-nums">{fo(fx.odds[i] ?? 2)}</b></button>
               ))}
             </div>

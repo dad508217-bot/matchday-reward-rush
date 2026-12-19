@@ -3,7 +3,8 @@ import { ChevronRight } from "lucide-react";
 import { TopBar } from "@/components/app/Shell";
 import { Bar, TelegramIcon, btnGhost, btnPrimary, card } from "@/components/app/ui";
 import { useT } from "@/lib/i18n";
-import { TELEGRAM_CHANNEL, TELEGRAM_GROUP, fmt, userLabel, vipTier } from "@/lib/rules";
+import { TELEGRAM_CHANNEL, TELEGRAM_GROUP, fmt, vipTier } from "@/lib/rules";
+import { signOutOnline } from "@/lib/online";
 import { seo } from "@/lib/seo";
 import { useApp } from "@/lib/store";
 
@@ -20,6 +21,8 @@ function Menu() {
   const points = useApp((s) => s.points);
   const balance = useApp((s) => s.balance);
   const freeBet = useApp((s) => s.freeBet);
+  const accountError = useApp((s) => s.accountError);
+  const lang = useApp((s) => s.lang);
   const vip = vipTier(points);
   return (
     <div className="pb-36">
@@ -28,12 +31,15 @@ function Menu() {
         <section className={`${card} p-4`}>
           {user ? (
             <div className="flex items-center gap-3">
-              <span className="grid size-12 place-items-center rounded-full bg-primary text-xl font-black text-primary-foreground">{userLabel(user.phone).replace(/^\+/, "").slice(0, 1).toUpperCase()}</span>
+              <span className="grid size-12 shrink-0 place-items-center rounded-full bg-primary text-xl font-black text-primary-foreground">{user.email.slice(0, 1).toUpperCase()}</span>
               <div className="min-w-0 flex-1">
-                <p className="truncate font-bold">{userLabel(user.phone)}</p>
-                <p className="text-xs text-muted-foreground">{fmt(balance)} ETB · {t("Free Bet")} {fmt(freeBet)} ETB</p>
+                <p className="truncate font-bold">{user.email}</p>
+                <p className="truncate text-xs text-muted-foreground">{user.phone} · {fmt(balance)} ETB · {t("Free Bet")} {fmt(freeBet)} ETB</p>
               </div>
-              <button type="button" className={btnGhost} onClick={() => useApp.setState({ user: null })}>{t("Log out")}</button>
+              <button type="button" className={btnGhost} onClick={() => void signOutOnline().then((error) => {
+                if (error) useApp.getState().toast("error", error);
+                else useApp.getState().toast("info", "Signed out");
+              })}>{t("Log out")}</button>
             </div>
           ) : (
             <button type="button" className={btnPrimary + " w-full"} onClick={() => useApp.getState().setUi({ login: true })}>{t("Login / Register")}</button>
@@ -46,6 +52,14 @@ function Menu() {
             <Bar value={vip.progress} />
           </Link>
         </section>
+        {accountError && <p role="alert" className={`${card} border-destructive p-3 text-sm text-destructive`}>{accountError}</p>}
+        <nav className={`${card} grid grid-cols-2 gap-2 p-3`} aria-label={t("Account actions")}>
+          <Link to="/wallet" search={{ tab: "deposit" }} className={btnPrimary}>{t("Deposit")}</Link>
+          <Link to="/wallet" search={{ tab: "withdraw" }} className={btnGhost}>{t("Withdraw")}</Link>
+          <Link to="/my-bets" className={btnGhost}>{t("My Bets History")}</Link>
+          <Link to="/wallet" search={{ tab: "history" }} className={btnGhost}>{t("Transaction History")}</Link>
+          <button type="button" className={btnGhost + " col-span-2"} onClick={() => useApp.setState({ lang: lang === "en" ? "am" : "en" })}>English / አማርኛ · {lang === "en" ? "EN" : "አማ"}</button>
+        </nav>
         {([
           [["💰", "Wallet", "/wallet"], ["🎁", "Rewards", "/rewards"], ["🤝", "Invite Friends", "/refer"], ["🏆", "Super Jackpot", "/jackpot"], ["⚡", "Virtuals", "/virtuals"]],
           [["🧑‍💼", "Become an Agent", "/agent"], ["💬", "Live Support", "/support"], ["📘", "How to Play & Bet", "/guide"], ["⚙️", "Settings", "/settings"]],

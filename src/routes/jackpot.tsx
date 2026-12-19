@@ -4,6 +4,7 @@ import { Page, btnGhost, btnGold, card } from "@/components/app/ui";
 import { JACKPOT_MATCHES, team } from "@/lib/data";
 import { useT } from "@/lib/i18n";
 import { JACKPOT_ENTRY as ENTRY, JACKPOT_GAMES, JACKPOT_PRIZE } from "@/lib/rules";
+import { placeOnlineBet } from "@/lib/online";
 import { seo } from "@/lib/seo";
 import { useApp, type Sel } from "@/lib/store";
 import { cn } from "@/lib/utils";
@@ -17,15 +18,17 @@ export const Route = createFileRoute("/jackpot")({
 function Jackpot() {
   const t = useT();
   const [picks, setPicks] = useState<Record<number, string>>({});
+  const [placing, setPlacing] = useState(false);
   const n = Object.keys(picks).length;
-  const submit = () => {
+  const submit = async () => {
     const s = useApp.getState();
     const sels: Sel[] = JACKPOT_MATCHES.map(([h, a, day, time], i) => ({ ko: [day, time], key: `jp-${i}`, matchId: `jp-${i}`, title: `${team(h).name} vs ${team(a).name}`, market: "1x2", pick: picks[i] ?? "1", label: `Jackpot pick: ${picks[i]}`, odd: 1 }));
-    const err = s.placeTicket(ENTRY, sels, "jackpot");
-    if (err) return s.toast("error", err);
-    useApp.setState((st) => ({ tickets: st.tickets.map((x, i) => (i === 0 ? { ...x, potential: JACKPOT_PRIZE, pct: 0 } : x)) }));
+    setPlacing(true);
+    const result = await placeOnlineBet({ stake: ENTRY, sels, kind: "jackpot" });
+    setPlacing(false);
+    if (result.error) return s.toast("error", result.error);
     setPicks({});
-    s.toast("info", "Jackpot entry submitted ✅", "Results after the weekend matches. See it in My Bets.");
+    s.toast("info", "Jackpot entry submitted ✅", `${result.ticket ? `Ticket #${result.ticket.id} · ` : ""}Results after the weekend matches. See it in My Bets.`);
   };
   return (
     <Page title={t("Super Jackpot")}>
@@ -46,7 +49,7 @@ function Jackpot() {
           ))}
         </fieldset>
       ))}
-      <button type="button" disabled={n < JACKPOT_GAMES} onClick={submit} className={btnGold + " sticky bottom-20 w-full"}>{n < JACKPOT_GAMES ? `${n}/${JACKPOT_GAMES} picked` : `Submit entry · ${ENTRY} ETB`}</button>
+      <button type="button" disabled={n < JACKPOT_GAMES || placing} onClick={() => void submit()} className={btnGold + " sticky bottom-20 w-full"}>{placing ? t("Please wait…") : n < JACKPOT_GAMES ? `${n}/${JACKPOT_GAMES} picked` : `Submit entry · ${ENTRY} ETB`}</button>
     </Page>
   );
 }
