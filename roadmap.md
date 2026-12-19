@@ -10,4 +10,4 @@
 - [ ] Settle finished sports and real-fixture jackpot tickets automatically and credit winning wallets exactly once
 - [ ] Add rule tests and verify real-data, balance and settlement behaviour in the browser
 - [ ] Waits on the owner: run the updated `supabase-setup.sql` in Supabase → SQL Editor, then verify sign-up, bet debit and automatic payout with a real account
-- [ ] Waits on plan upgrade: hiding the "Edit with Lovable" badge needs Pro
+- [x] Hide the published "Edit with Lovable" badge through the supported publishing setting
