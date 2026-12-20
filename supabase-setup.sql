@@ -530,3 +530,53 @@ begin
     alter publication supabase_realtime add table public.transactions;
   end if;
 end $$;
+
+-- Shared provider budget: one refresh attempt per two hours for ALL visitors.
+-- Apply this block as owner before deploying the cached football reader.
+create table if not exists public.football_refresh_cache (
+  id boolean primary key default true check (id),
+  next_refresh_at timestamptz not null default '-infinity',
+  claim_token uuid,
+  snapshot jsonb
+);
+revoke all on public.football_refresh_cache from public, anon, authenticated;
+grant all on public.football_refresh_cache to service_role;
+alter table public.football_refresh_cache enable row level security;
+insert into public.football_refresh_cache (id) values (true) on conflict do nothing;
+
+create or replace function public.claim_football_refresh()
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare
+  v_cache public.football_refresh_cache%rowtype;
+  v_token uuid;
+begin
+  select * into v_cache from public.football_refresh_cache where id = true for update;
+  if v_cache.next_refresh_at <= clock_timestamp() then
+    v_token := gen_random_uuid();
+    update public.football_refresh_cache set claim_token = v_token,
+      next_refresh_at = clock_timestamp() + interval '2 hours' where id = true;
+  end if;
+  return jsonb_build_object('token', v_token, 'snapshot', v_cache.snapshot);
+end;
+$$;
+
+create or replace function public.complete_football_refresh(p_token uuid, p_matches jsonb, p_rows jsonb)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare
+  v_token uuid;
+  v_settled integer;
+  v_snapshot jsonb;
+begin
+  select claim_token into v_token from public.football_refresh_cache where id = true for update;
+  if v_token is null or v_token is distinct from p_token then raise exception 'Expired refresh claim'; end if;
+  if jsonb_typeof(p_matches) <> 'array' or jsonb_typeof(p_rows) <> 'array' then raise exception 'Invalid provider snapshot'; end if;
+  v_settled := public.sync_football_matches(p_rows);
+  v_snapshot := jsonb_build_object('matches', p_matches, 'updatedAt', clock_timestamp());
+  update public.football_refresh_cache set snapshot = v_snapshot, claim_token = null where id = true;
+  return v_snapshot || jsonb_build_object('settled', v_settled);
+end;
+$$;
+revoke all on function public.claim_football_refresh() from public, anon, authenticated;
+revoke all on function public.complete_football_refresh(uuid, jsonb, jsonb) from public, anon, authenticated;
+grant execute on function public.claim_football_refresh() to service_role;
+grant execute on function public.complete_football_refresh(uuid, jsonb, jsonb) to service_role;

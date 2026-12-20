@@ -12,3 +12,7 @@
 - [ ] Waits on the owner: run the updated `supabase-setup.sql` in Supabase → SQL Editor, then verify sign-up, bet debit and automatic payout with a real account
 - [ ] Waits on the provider: keep an active The Odds API key with available usage quota for real fixtures and automatic settlement
 - [x] Hide the published "Edit with Lovable" badge through the supported publishing setting
+
+- [x] Persist a shared two-hour football refresh claim and snapshot; remove separate settlement/detail provider calls
+- [x] Test shared cache reuse, failed refreshes and concurrent refresh claims (23 tests passed; actual SQL verified in isolated PostgreSQL; browser verified safe unavailable-data state)
+- [ ] Waits on the owner: run the updated `supabase-setup.sql` in the external Supabase SQL Editor; server service access is configured, but live `football_refresh_cache` is absent. Live cache reuse/debit/payout verification waits on this setup.

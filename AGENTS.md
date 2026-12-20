@@ -39,3 +39,5 @@ use the editor.
 - Sign-in uses Supabase email/password; the worldwide phone number is profile metadata only until phone auth is enabled in the owner's Supabase project. Never persist passwords in zustand. Why: Supabase Auth owns credentials and email confirmation is enabled.
 - The home route's share image is the CDN asset `src/assets/og-share.jpg.asset.json`, made absolute with `getRequestOrigin` (`src/lib/origin.functions.ts`) in its loader. Why: link previews need a full https URL and hosts must not be hardcoded.
 - Club badges are fixed image URLs by team id in `src/lib/badges.ts`; `Crest` falls back to the drawn crest when a team has none or the image fails. Never look badges up from an API at runtime. Why: the free lookup is rate-limited and returns wrong clubs for loose names.
+
+- Football reads, settlement and event details share a persisted two-hour Supabase refresh claim; never add direct provider fetches or process-local caches. Why: one visitor must not multiply the owner’s provider usage.
