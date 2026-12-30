@@ -1,13 +1,6 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { Star } from "lucide-react";
 import { useState } from "react";
-import aviator from "@/assets/aviator.jpg.asset.json";
-import bajaj from "@/assets/bajaj.jpg.asset.json";
-import bingo from "@/assets/bingo.jpg.asset.json";
-import jebena from "@/assets/jebena.jpg.asset.json";
-import sini from "@/assets/sini.jpg.asset.json";
-import slots from "@/assets/slots.jpg.asset.json";
-import soda from "@/assets/soda.jpg.asset.json";
 import { TopBar } from "@/components/app/Shell";
 import { Seg } from "@/components/app/ui";
 import { GAMES, type GameKind } from "@/lib/data";
@@ -20,20 +13,12 @@ export const Route = createFileRoute("/casino")({
   head: () =>
     seo(
       "Games Lobby",
-      "Play Jebena Pour, VIP Aviator, Bajaj Rush, Soda Rocket, 3 Sini & Berbere, Royal Bingo and slots in ETB.",
+      "Play 15 luxury mini-games in ETB — Buna Bonus, 3-Cup Gold, Penalty Shootout, Gold & Stones, Axum Spin, Plinko, Crash and more.",
     ),
   component: Casino,
 });
 
-const COVER: Record<GameKind, string> = {
-  jebena: jebena.url,
-  aviator: aviator.url,
-  bajaj: bajaj.url,
-  rocket: soda.url,
-  cups: sini.url,
-  bingo: bingo.url,
-  slots: slots.url,
-};
+
 const TABS = ["Lobby", "Slots", "Casino", "Favourites ⭐"] as const;
 
 function Casino() {
@@ -61,14 +46,10 @@ function Casino() {
                 params={{ id: g.id }}
                 className="tap block overflow-hidden rounded-xl border bg-card"
               >
-                <img
-                  src={COVER[g.id]}
-                  alt={g.name}
-                  width={512}
-                  height={512}
-                  loading={i < 6 ? "eager" : "lazy"}
-                  className="aspect-[4/5] w-full object-cover"
-                />
+                <span className="game-tile grid aspect-[4/5] w-full place-items-center">
+                  <span className="text-5xl drop-shadow-[0_0_14px_rgba(245,197,66,.65)]">{g.emoji}</span>
+                  <span className="absolute right-1 top-6 rounded-full bg-black/45 px-1.5 py-0.5 text-[9px] font-black text-primary">{g.rtp}% RTP</span>
+                </span>
                 <span className="block px-1.5 pb-1.5 pt-1">
                   <span className="block truncate text-xs font-bold">{g.name}</span>
                   <span className="block truncate text-[10px] text-muted-foreground">

@@ -211,7 +211,22 @@ export function judge(market: string, pick: string, r: Result): boolean {
   }
 }
 
-export type GameKind = "jebena" | "aviator" | "rocket" | "bajaj" | "cups" | "bingo" | "slots";
+export type GameKind =
+  | "buna"
+  | "cup"
+  | "penalty"
+  | "stones"
+  | "axum"
+  | "plinko"
+  | "dice"
+  | "tower"
+  | "aviator"
+  | "coinflip"
+  | "rocket"
+  | "keno"
+  | "chest"
+  | "hilo"
+  | "slots";
 export const GAMES: {
   id: GameKind;
   name: string;
@@ -219,63 +234,24 @@ export const GAMES: {
   cat: "Slots" | "Casino";
   hot: boolean;
   tag: string;
+  rtp: number;
+  emoji: string;
 }[] = [
-  {
-    id: "jebena",
-    name: "Jebena Pour",
-    provider: "4-3-3 Originals",
-    cat: "Casino",
-    hot: true,
-    tag: "Crash",
-  },
-  {
-    id: "aviator",
-    name: "VIP Aviator",
-    provider: "Spribe",
-    cat: "Casino",
-    hot: true,
-    tag: "Crash",
-  },
-  {
-    id: "bajaj",
-    name: "Bajaj Rush",
-    provider: "4-3-3 Originals",
-    cat: "Casino",
-    hot: true,
-    tag: "Crash",
-  },
-  {
-    id: "rocket",
-    name: "Soda Rocket",
-    provider: "TaDa Gaming",
-    cat: "Casino",
-    hot: false,
-    tag: "Crash",
-  },
-  {
-    id: "cups",
-    name: "3 Sini & Berbere",
-    provider: "4-3-3 Originals",
-    cat: "Casino",
-    hot: true,
-    tag: "Pick",
-  },
-  {
-    id: "bingo",
-    name: "Royal Bingo",
-    provider: "TaDa Gaming",
-    cat: "Casino",
-    hot: false,
-    tag: "Bingo",
-  },
-  {
-    id: "slots",
-    name: "Habesha 777",
-    provider: "TaDa Gaming",
-    cat: "Slots",
-    hot: false,
-    tag: "Slot",
-  },
+  { id: "buna", name: "Buna Bonus", provider: "4-3-3 Originals", cat: "Casino", hot: true, tag: "Crash", rtp: 96, emoji: "☕" },
+  { id: "cup", name: "3-Cup Gold", provider: "4-3-3 Originals", cat: "Casino", hot: true, tag: "Shell", rtp: 96, emoji: "🥇" },
+  { id: "penalty", name: "Penalty Shootout", provider: "4-3-3 Originals", cat: "Casino", hot: true, tag: "Football", rtp: 96, emoji: "⚽" },
+  { id: "stones", name: "Gold & Stones", provider: "4-3-3 Originals", cat: "Casino", hot: true, tag: "Mines", rtp: 96, emoji: "💎" },
+  { id: "axum", name: "Axum Spin", provider: "4-3-3 Originals", cat: "Casino", hot: true, tag: "Wheel", rtp: 96, emoji: "🎡" },
+  { id: "plinko", name: "Plinko", provider: "4-3-3 Originals", cat: "Casino", hot: true, tag: "Plinko", rtp: 96, emoji: "🔻" },
+  { id: "dice", name: "High-Low Dice", provider: "4-3-3 Originals", cat: "Casino", hot: true, tag: "Dice", rtp: 96, emoji: "🎲" },
+  { id: "tower", name: "Tower Climb", provider: "4-3-3 Originals", cat: "Casino", hot: true, tag: "Tower", rtp: 96, emoji: "🏰" },
+  { id: "aviator", name: "Aviator Jet", provider: "4-3-3 Originals", cat: "Casino", hot: true, tag: "Crash", rtp: 96, emoji: "✈️" },
+  { id: "coinflip", name: "Coin Flip", provider: "4-3-3 Originals", cat: "Casino", hot: true, tag: "Coin", rtp: 96, emoji: "🪙" },
+  { id: "rocket", name: "Limbo Rocket", provider: "4-3-3 Originals", cat: "Casino", hot: true, tag: "Limbo", rtp: 96, emoji: "🚀" },
+  { id: "keno", name: "Keno", provider: "4-3-3 Originals", cat: "Casino", hot: false, tag: "Keno", rtp: 96, emoji: "🔢" },
+  { id: "chest", name: "Treasure Chest", provider: "4-3-3 Originals", cat: "Casino", hot: true, tag: "Chest", rtp: 96, emoji: "🧰" },
+  { id: "hilo", name: "Hi-Lo Cards", provider: "4-3-3 Originals", cat: "Casino", hot: false, tag: "Cards", rtp: 96, emoji: "🃏" },
+  { id: "slots", name: "Mega 777 Slots", provider: "4-3-3 Originals", cat: "Slots", hot: true, tag: "Slots", rtp: 97, emoji: "🎰" }
 ];
 
 /** Display helper retained for the owner's universal +0.02 odds rule. */
