@@ -109,7 +109,7 @@ const kenoNonZero = Array.from({ length: KENO_SPOTS + 1 }, (_, k) => kenoProb(k)
   0,
 );
 export const KENO_PAYOUTS = Array.from({ length: KENO_SPOTS + 1 }, (_, k) =>
-  k === 0 ? 0 : round2((GAME_RTP / kenoNonZero) / kenoProb(k)),
+  k === 0 ? 0 : round2(GAME_RTP / kenoNonZero / kenoProb(k)),
 );
 export function kenoDraw(rnd: Rng, picks: number[]) {
   const pool = Array.from({ length: 80 }, (_, i) => i + 1);
@@ -142,20 +142,19 @@ for (let a = 0; a < 7; a++)
         slotComboBase.push(pair === 0 ? 2.5 : 0.8);
       } else slotComboBase.push(0);
     }
-const slotMean =
-  (() => {
-    let total = 0;
-    let weightSum = 0;
-    let idx = 0;
-    for (let a = 0; a < 7; a++)
-      for (let b = 0; b < 7; b++)
-        for (let c = 0; c < 7; c++) {
-          const w = SLOT_WEIGHTS[a]! * SLOT_WEIGHTS[b]! * SLOT_WEIGHTS[c]!;
-          total += (w * slotComboBase[idx++]!) / slotWeightsSum ** 3;
-          weightSum++;
-        }
-    return total / weightSum;
-  })();
+const slotMean = (() => {
+  let total = 0;
+  let weightSum = 0;
+  let idx = 0;
+  for (let a = 0; a < 7; a++)
+    for (let b = 0; b < 7; b++)
+      for (let c = 0; c < 7; c++) {
+        const w = SLOT_WEIGHTS[a]! * SLOT_WEIGHTS[b]! * SLOT_WEIGHTS[c]!;
+        total += (w * slotComboBase[idx++]!) / slotWeightsSum ** 3;
+        weightSum++;
+      }
+  return total / weightSum;
+})();
 const slotScale = SLOT_RTP / slotMean;
 export const SLOT_PAYOUT_TABLE = slotComboBase.map((v) => round2(v * slotScale));
 
@@ -170,15 +169,15 @@ export function slotsSpin(rnd: Rng) {
   };
   const reels = [pickSymbol(), pickSymbol(), pickSymbol()];
   const idx = reels[0]! * 49 + reels[1]! * 7 + reels[2]!;
-  return { reels, multiplier: SLOT_PAYOUT_TABLE[idx]!, symbols: reels.map((i) => SLOT_SYMBOLS[i]!) };
+  return {
+    reels,
+    multiplier: SLOT_PAYOUT_TABLE[idx]!,
+    symbols: reels.map((i) => SLOT_SYMBOLS[i]!),
+  };
 }
 
 /** Monte Carlo RTP estimator used by tests. */
-export function estimateRtp<R>(
-  sample: (rnd: Rng) => number,
-  n = 40000,
-  rnd: Rng = Math.random,
-) {
+export function estimateRtp<R>(sample: (rnd: Rng) => number, n = 40000, rnd: Rng = Math.random) {
   let sum = 0;
   for (let i = 0; i < n; i++) sum += sample(rnd);
   return sum / n;

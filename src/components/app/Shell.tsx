@@ -17,14 +17,7 @@ import {
 import { useState } from "react";
 import { GAMES, LEAGUES, TEAMS, matchTitle } from "@/lib/data";
 import { useT } from "@/lib/i18n";
-import {
-  GAME_MAX,
-  GAME_MIN,
-  TELEGRAM_GROUP,
-  clampStake,
-  fmt,
-  slipTotals,
-} from "@/lib/rules";
+import { GAME_MAX, GAME_MIN, TELEGRAM_GROUP, clampStake, fmt, slipTotals } from "@/lib/rules";
 import { placeOnlineBet } from "@/lib/online";
 import { footballMatches, footballQueryOptions } from "@/lib/football";
 import { useApp, type Sel } from "@/lib/store";

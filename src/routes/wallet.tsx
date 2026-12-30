@@ -53,10 +53,7 @@ function PaymentLogo({ method }: { method: Method }) {
         </defs>
         <rect x="2" y="2" width="92" height="60" rx="16" fill="url(#tb-bg)" />
         <circle cx="27" cy="32" r="15" fill="#fff" opacity=".16" />
-        <path
-          d="M18 31c6-9 15-9 21-2-3 8-11 12-18 7 4-2 8-6 11-10-6 1-10 4-14 5Z"
-          fill="#fff"
-        />
+        <path d="M18 31c6-9 15-9 21-2-3 8-11 12-18 7 4-2 8-6 11-10-6 1-10 4-14 5Z" fill="#fff" />
         <text x="46" y="39" fill="#fff" fontSize="17" fontWeight="900" fontStyle="italic">
           telebirr
         </text>
@@ -215,7 +212,10 @@ function WalletPage() {
         text: `Receipt verified! ${fmt(result.amount!)} ETB credited instantly to your wallet.`,
       });
       state.toast("win", "Deposit verified", `${fmt(result.amount!)} ETB added via ${m}`);
-      state.notify("AI receipt verification passed", `${fmt(result.amount!)} ETB credited via ${m}`);
+      state.notify(
+        "AI receipt verification passed",
+        `${fmt(result.amount!)} ETB credited via ${m}`,
+      );
     } catch (err) {
       setNote({
         ok: false,
@@ -362,7 +362,10 @@ function WalletPage() {
               setOcrText("");
               if (file) void verifyFile(file, method);
             }}
-            className={cn(inputCls, "file:mr-3 file:rounded-md file:border-0 file:bg-gold-grad file:px-3 file:py-2 file:font-black file:text-gold-foreground")}
+            className={cn(
+              inputCls,
+              "file:mr-3 file:rounded-md file:border-0 file:bg-gold-grad file:px-3 file:py-2 file:font-black file:text-gold-foreground",
+            )}
           />
           {proof && (
             <p className="truncate text-xs text-primary">
@@ -388,7 +391,10 @@ function WalletPage() {
               <div className="flex flex-wrap gap-2">
                 <Chip ok={check.name} label={t("Recipient name")} />
                 <Chip ok={check.account} label={t("Account number")} />
-                <Chip ok={check.amount !== null} label={`${t("Amount")} ${check.amount ? fmt(check.amount) : ""}`} />
+                <Chip
+                  ok={check.amount !== null}
+                  label={`${t("Amount")} ${check.amount ? fmt(check.amount) : ""}`}
+                />
               </div>
               {ocrText && (
                 <details className="text-xs text-muted-foreground">
@@ -420,7 +426,8 @@ function WalletPage() {
             </p>
           )}
           <p className="text-center text-[11px] text-muted-foreground">
-            {t("Deposits")} {DEPOSIT_MIN}–{fmt(DEPOSIT_MAX)} ETB · {t("Verified receipts credit instantly")}
+            {t("Deposits")} {DEPOSIT_MIN}–{fmt(DEPOSIT_MAX)} ETB ·{" "}
+            {t("Verified receipts credit instantly")}
           </p>
         </section>
       </>
@@ -446,9 +453,7 @@ function WalletPage() {
               {t("Method")}
               <select
                 value={wMethod}
-                onChange={(e) =>
-                  setWMethod(e.target.value as (typeof WITHDRAW_METHODS)[number])
-                }
+                onChange={(e) => setWMethod(e.target.value as (typeof WITHDRAW_METHODS)[number])}
                 className={`${inputCls} mt-1 w-full`}
               >
                 {WITHDRAW_METHODS.map((m) => (
@@ -466,7 +471,12 @@ function WalletPage() {
               />
             </label>
             {note && <p className="text-sm text-destructive">{note.text}</p>}
-            <button type="button" disabled={busy} onClick={() => void submitWithdraw()} className={`${btnPrimary} w-full`}>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => void submitWithdraw()}
+              className={`${btnPrimary} w-full`}
+            >
               {t("Request withdrawal")}
             </button>
           </>
@@ -476,17 +486,29 @@ function WalletPage() {
   } else {
     body = (
       <section className={`${card} divide-y`}>
-        {!txs.length && <p className="p-6 text-center text-muted-foreground">{t("No transactions yet.")}</p>}
+        {!txs.length && (
+          <p className="p-6 text-center text-muted-foreground">{t("No transactions yet.")}</p>
+        )}
         {txs.map((x) => (
           <div key={x.id} className="flex items-center gap-3 p-3 text-sm">
             <div className="min-w-0 flex-1">
               <p className="font-bold">{t(x.type)}</p>
               <p className="truncate text-xs text-muted-foreground">
                 {x.method ? `${x.method} · ` : ""}
-                {x.note} · {new Date(x.at).toLocaleString("en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })}
+                {x.note} ·{" "}
+                {new Date(x.at).toLocaleString("en-GB", {
+                  day: "2-digit",
+                  month: "short",
+                  hour: "2-digit",
+                  minute: "2-digit",
+                })}
               </p>
             </div>
-            <b className={x.amount >= 0 ? "tabular-nums text-primary" : "tabular-nums text-destructive"}>
+            <b
+              className={
+                x.amount >= 0 ? "tabular-nums text-primary" : "tabular-nums text-destructive"
+              }
+            >
               {x.amount >= 0 ? "+" : ""}
               {fmt(x.amount)}
             </b>
@@ -501,13 +523,19 @@ function WalletPage() {
       <section className="relative overflow-hidden rounded-2xl border border-gold/40 bg-gradient-to-br from-[#20170a] via-card to-[#101322] p-5 shadow-gold">
         <div className="flex items-start justify-between">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-gold">{t("Total balance")}</p>
+            <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-gold">
+              {t("Total balance")}
+            </p>
             <p className="mt-1 text-3xl font-black tabular-nums gold-text">
               {fmt(balance)} <span className="text-base">ETB</span>
             </p>
-            <p className="mt-1 text-xs text-muted-foreground">{t("Free Bet")}: {fmt(freeBet)} ETB</p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              {t("Free Bet")}: {fmt(freeBet)} ETB
+            </p>
           </div>
-          <div className="gold-coin" aria-hidden="true">ETB</div>
+          <div className="gold-coin" aria-hidden="true">
+            ETB
+          </div>
         </div>
       </section>
       <Seg items={TABS} value={tab} onChange={setTab} label={(v) => TAB_LABEL[v]} />

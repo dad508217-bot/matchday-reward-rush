@@ -130,7 +130,12 @@
   --sidebar-ring: oklch(0.86 0.27 142);
   --gradient-gold: linear-gradient(180deg, oklch(0.9 0.13 90), oklch(0.72 0.14 75));
   --gradient-card: linear-gradient(180deg, oklch(0.225 0.015 255), oklch(0.185 0.014 255));
-  --gradient-pitch: linear-gradient(90deg, oklch(0.42 0.12 148), oklch(0.47 0.13 148) 50%, oklch(0.42 0.12 148));
+  --gradient-pitch: linear-gradient(
+    90deg,
+    oklch(0.42 0.12 148),
+    oklch(0.47 0.13 148) 50%,
+    oklch(0.42 0.12 148)
+  );
 }
 
 @layer base {
@@ -148,16 +153,24 @@
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
   }
-  button, a, [role="button"] {
+  button,
+  a,
+  [role="button"] {
     touch-action: manipulation;
   }
-  button { cursor: pointer; }
-  input { font-size: 16px; }
+  button {
+    cursor: pointer;
+  }
+  input {
+    font-size: 16px;
+  }
 }
 
 @utility neon-text {
   color: var(--primary);
-  text-shadow: 0 0 10px color-mix(in oklab, var(--primary) 70%, transparent), 0 0 26px color-mix(in oklab, var(--primary) 40%, transparent);
+  text-shadow:
+    0 0 10px color-mix(in oklab, var(--primary) 70%, transparent),
+    0 0 26px color-mix(in oklab, var(--primary) 40%, transparent);
 }
 @utility gold-text {
   background: var(--gradient-gold);
@@ -165,77 +178,246 @@
   background-clip: text;
   color: transparent;
 }
-@utility bg-gold-grad { background: var(--gradient-gold); }
-@utility bg-card-grad { background: var(--gradient-card); }
-@utility bg-pitch { background: var(--gradient-pitch); }
+@utility bg-gold-grad {
+  background: var(--gradient-gold);
+}
+@utility bg-card-grad {
+  background: var(--gradient-card);
+}
+@utility bg-pitch {
+  background: var(--gradient-pitch);
+}
 @utility no-scrollbar {
   scrollbar-width: none;
-  &::-webkit-scrollbar { display: none; }
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }
 @utility tap {
-  transition: transform 120ms ease, background-color 120ms ease, opacity 120ms ease;
-  &:active { transform: scale(0.96); }
+  transition:
+    transform 120ms ease,
+    background-color 120ms ease,
+    opacity 120ms ease;
+  &:active {
+    transform: scale(0.96);
+  }
 }
-@utility gpu { transform: translateZ(0); will-change: transform; }
-@utility safe-b { padding-bottom: env(safe-area-inset-bottom); }
+@utility gpu {
+  transform: translateZ(0);
+  will-change: transform;
+}
+@utility safe-b {
+  padding-bottom: env(safe-area-inset-bottom);
+}
 
-@keyframes marquee { from { transform: translate3d(0,0,0); } to { transform: translate3d(-50%,0,0); } }
-@keyframes pop-in { from { opacity: 0; transform: translate3d(0,-14px,0) scale(0.96); } to { opacity: 1; transform: none; } }
-@keyframes sheet-up { from { transform: translate3d(0,100%,0); } to { transform: none; } }
-@keyframes page-in { from { opacity: 0; transform: translate3d(12px,0,0); } to { opacity: 1; transform: none; } }
-@keyframes live-dot { 0%,100% { opacity: 1; } 50% { opacity: 0.25; } }
-@keyframes flame { 0%,100% { transform: scale(1) rotate(-4deg); } 50% { transform: scale(1.18) rotate(4deg); } }
-@keyframes steam { 0% { opacity: 0; transform: translate3d(0,0,0) scale(0.6); } 30% { opacity: 0.7; } 100% { opacity: 0; transform: translate3d(6px,-46px,0) scale(1.5); } }
-@keyframes road { from { background-position-x: 0; } to { background-position-x: -160px; } }
-@keyframes stars { from { background-position-y: 0; } to { background-position-y: 240px; } }
-@keyframes shake { 0%,100% { translate: 0 0; } 25% { translate: -1.5px 1px; } 75% { translate: 1.5px -1px; } }
-@keyframes drop { from { transform: translate3d(0,-30px,0); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -14px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes sheet-up {
+  from {
+    transform: translate3d(0, 100%, 0);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translate3d(12px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes live-dot {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+@keyframes flame {
+  0%,
+  100% {
+    transform: scale(1) rotate(-4deg);
+  }
+  50% {
+    transform: scale(1.18) rotate(4deg);
+  }
+}
+@keyframes steam {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.6);
+  }
+  30% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(6px, -46px, 0) scale(1.5);
+  }
+}
+@keyframes road {
+  from {
+    background-position-x: 0;
+  }
+  to {
+    background-position-x: -160px;
+  }
+}
+@keyframes stars {
+  from {
+    background-position-y: 0;
+  }
+  to {
+    background-position-y: 240px;
+  }
+}
+@keyframes shake {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  25% {
+    translate: -1.5px 1px;
+  }
+  75% {
+    translate: 1.5px -1px;
+  }
+}
+@keyframes drop {
+  from {
+    transform: translate3d(0, -30px, 0);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
 
-@utility anim-marquee { animation: marquee 38s linear infinite; }
-@utility anim-pop { animation: pop-in 260ms cubic-bezier(0.2,0.9,0.3,1.2) both; }
-@utility anim-sheet { animation: sheet-up 260ms cubic-bezier(0.2,0.8,0.2,1) both; }
-@utility anim-page { animation: page-in 220ms ease-out both; }
-@utility anim-live { animation: live-dot 1.1s ease-in-out infinite; }
-@utility anim-flame { animation: flame 0.9s ease-in-out infinite; display: inline-block; }
-@utility anim-steam { animation: steam 1.6s ease-out infinite; }
-@utility anim-road { animation: road 0.5s linear infinite; }
-@utility anim-stars { animation: stars 3s linear infinite; }
-@utility anim-shake { animation: shake 0.12s linear infinite; }
-@utility anim-drop { animation: drop 300ms ease-out both; }
+@utility anim-marquee {
+  animation: marquee 38s linear infinite;
+}
+@utility anim-pop {
+  animation: pop-in 260ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+@utility anim-sheet {
+  animation: sheet-up 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@utility anim-page {
+  animation: page-in 220ms ease-out both;
+}
+@utility anim-live {
+  animation: live-dot 1.1s ease-in-out infinite;
+}
+@utility anim-flame {
+  animation: flame 0.9s ease-in-out infinite;
+  display: inline-block;
+}
+@utility anim-steam {
+  animation: steam 1.6s ease-out infinite;
+}
+@utility anim-road {
+  animation: road 0.5s linear infinite;
+}
+@utility anim-stars {
+  animation: stars 3s linear infinite;
+}
+@utility anim-shake {
+  animation: shake 0.12s linear infinite;
+}
+@utility anim-drop {
+  animation: drop 300ms ease-out both;
+}
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 /* Luxury dark-neon AAA theme additions */
 body {
   background:
-    radial-gradient(900px 420px at 50% -8%, color-mix(in oklab, var(--primary) 16%, transparent), transparent 60%),
-    radial-gradient(700px 420px at 100% 100%, color-mix(in oklab, var(--gold) 12%, transparent), transparent 55%),
+    radial-gradient(
+      900px 420px at 50% -8%,
+      color-mix(in oklab, var(--primary) 16%, transparent),
+      transparent 60%
+    ),
+    radial-gradient(
+      700px 420px at 100% 100%,
+      color-mix(in oklab, var(--gold) 12%, transparent),
+      transparent 55%
+    ),
     var(--surface);
 }
 .game-arena-bg {
   background:
-    radial-gradient(circle at 50% 0%, color-mix(in oklab, var(--gold) 20%, transparent), transparent 55%),
-    radial-gradient(circle at 85% 92%, color-mix(in oklab, var(--primary) 15%, transparent), transparent 52%),
+    radial-gradient(
+      circle at 50% 0%,
+      color-mix(in oklab, var(--gold) 20%, transparent),
+      transparent 55%
+    ),
+    radial-gradient(
+      circle at 85% 92%,
+      color-mix(in oklab, var(--primary) 15%, transparent),
+      transparent 52%
+    ),
     linear-gradient(180deg, #070b16 0%, #090d1a 55%, #05070f 100%);
 }
 .game-tile {
   position: relative;
   overflow: hidden;
   background:
-    radial-gradient(circle at 50% 30%, color-mix(in oklab, var(--gold) 28%, transparent), transparent 58%),
+    radial-gradient(
+      circle at 50% 30%,
+      color-mix(in oklab, var(--gold) 28%, transparent),
+      transparent 58%
+    ),
     linear-gradient(160deg, #1a2340, #0b1022 70%);
 }
 .game-tile::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,.16) 50%, transparent 65%);
+  background: linear-gradient(
+    115deg,
+    transparent 35%,
+    rgba(255, 255, 255, 0.16) 50%,
+    transparent 65%
+  );
   transform: translateX(-120%);
   transition: transform 600ms ease;
 }
-a:hover .game-tile::after, button:hover .game-tile::after { transform: translateX(120%); }
+a:hover .game-tile::after,
+button:hover .game-tile::after {
+  transform: translateX(120%);
+}
 
 .gold-coin {
   display: grid;
@@ -244,37 +426,66 @@ a:hover .game-tile::after, button:hover .game-tile::after { transform: translate
   font-weight: 900;
   color: #4a2c00;
   border: 2px solid #ffe89a;
-  background: radial-gradient(circle at 34% 28%, #fffbe6 0%, #ffd76a 26%, #e2a421 52%, #9a6508 78%, #5c3a00 100%);
+  background: radial-gradient(
+    circle at 34% 28%,
+    #fffbe6 0%,
+    #ffd76a 26%,
+    #e2a421 52%,
+    #9a6508 78%,
+    #5c3a00 100%
+  );
   box-shadow:
-    inset 0 2px 4px rgba(255,255,255,.7),
-    inset 0 -4px 8px rgba(90,55,0,.55),
-    0 6px 16px rgba(0,0,0,.45),
-    0 0 18px rgba(245,197,66,.55);
+    inset 0 2px 4px rgba(255, 255, 255, 0.7),
+    inset 0 -4px 8px rgba(90, 55, 0, 0.55),
+    0 6px 16px rgba(0, 0, 0, 0.45),
+    0 0 18px rgba(245, 197, 66, 0.55);
 }
 .gold-coin-3d {
   width: 8.5rem;
   height: 8.5rem;
   font-size: 1.6rem;
-  letter-spacing: .04em;
-  text-shadow: 0 1px 0 rgba(255,255,255,.55);
+  letter-spacing: 0.04em;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
   animation: coin-float 2.2s ease-in-out infinite;
   transform-style: preserve-3d;
 }
-.coin-spin { animation: coin-flip 420ms linear infinite !important; }
-.cup-shell { transition: transform 320ms cubic-bezier(.34,1.35,.64,1), box-shadow 240ms ease; }
-.cup-shuffling { animation: cup-shuffle 240ms ease-in-out infinite; }
+.coin-spin {
+  animation: coin-flip 420ms linear infinite !important;
+}
+.cup-shell {
+  transition:
+    transform 320ms cubic-bezier(0.34, 1.35, 0.64, 1),
+    box-shadow 240ms ease;
+}
+.cup-shuffling {
+  animation: cup-shuffle 240ms ease-in-out infinite;
+}
 
 @keyframes coin-float {
-  0%,100% { transform: translateY(0) rotateY(0deg) rotateZ(-4deg); }
-  50% { transform: translateY(-10px) rotateY(22deg) rotateZ(4deg); }
+  0%,
+  100% {
+    transform: translateY(0) rotateY(0deg) rotateZ(-4deg);
+  }
+  50% {
+    transform: translateY(-10px) rotateY(22deg) rotateZ(4deg);
+  }
 }
 @keyframes coin-flip {
-  from { transform: rotateY(0deg) rotateX(6deg); }
-  to { transform: rotateY(360deg) rotateX(6deg); }
+  from {
+    transform: rotateY(0deg) rotateX(6deg);
+  }
+  to {
+    transform: rotateY(360deg) rotateX(6deg);
+  }
 }
 @keyframes cup-shuffle {
-  0%,100% { transform: translateY(0) rotate(-3deg); }
-  50% { transform: translateY(-7px) rotate(3deg); }
+  0%,
+  100% {
+    transform: translateY(0) rotate(-3deg);
+  }
+  50% {
+    transform: translateY(-7px) rotate(3deg);
+  }
 }
 
 /* Win celebration */
@@ -289,7 +500,7 @@ a:hover .game-tile::after, button:hover .game-tile::after { transform: translate
   position: absolute;
   top: -12vh;
   animation-name: win-coin-fall;
-  animation-timing-function: cubic-bezier(.22,.68,.4,1);
+  animation-timing-function: cubic-bezier(0.22, 0.68, 0.4, 1);
   animation-fill-mode: forwards;
 }
 .win-confetti {
@@ -299,7 +510,7 @@ a:hover .game-tile::after, button:hover .game-tile::after { transform: translate
   height: 18px;
   border-radius: 2px;
   animation-name: win-confetti-fall;
-  animation-timing-function: cubic-bezier(.2,.7,.35,1);
+  animation-timing-function: cubic-bezier(0.2, 0.7, 0.35, 1);
   animation-fill-mode: forwards;
 }
 .win-banner {
@@ -314,22 +525,51 @@ a:hover .game-tile::after, button:hover .game-tile::after { transform: translate
   box-shadow: 0 0 42px color-mix(in oklab, var(--gold) 55%, transparent);
   font-size: 2rem;
   font-weight: 900;
-  letter-spacing: .08em;
-  animation: win-banner-pop 700ms cubic-bezier(.2,1.3,.4,1) both;
+  letter-spacing: 0.08em;
+  animation: win-banner-pop 700ms cubic-bezier(0.2, 1.3, 0.4, 1) both;
 }
-.win-banner-big { font-size: 2.6rem; border-color: var(--primary); box-shadow: 0 0 52px color-mix(in oklab, var(--primary) 60%, transparent); }
+.win-banner-big {
+  font-size: 2.6rem;
+  border-color: var(--primary);
+  box-shadow: 0 0 52px color-mix(in oklab, var(--primary) 60%, transparent);
+}
 @keyframes win-coin-fall {
-  0% { transform: translate3d(0,-10vh,0) rotate(0deg) scale(.7); opacity: 0; }
-  12% { opacity: 1; }
-  100% { transform: translate3d(34px, 112vh, 0) rotate(720deg) scale(1.05); opacity: .95; }
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(0deg) scale(0.7);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(34px, 112vh, 0) rotate(720deg) scale(1.05);
+    opacity: 0.95;
+  }
 }
 @keyframes win-confetti-fall {
-  0% { transform: translate3d(0,-8vh,0) rotate(0deg); opacity: 0; }
-  10% { opacity: 1; }
-  100% { transform: translate3d(-48px, 108vh, 0) rotate(540deg); opacity: .9; }
+  0% {
+    transform: translate3d(0, -8vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(-48px, 108vh, 0) rotate(540deg);
+    opacity: 0.9;
+  }
 }
 @keyframes win-banner-pop {
-  0% { opacity: 0; transform: translate(-50%,-50%) scale(.4) rotate(-6deg); }
-  60% { opacity: 1; transform: translate(-50%,-50%) scale(1.08) rotate(2deg); }
-  100% { opacity: 1; transform: translate(-50%,-50%) scale(1) rotate(0deg); }
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.4) rotate(-6deg);
+  }
+  60% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.08) rotate(2deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1) rotate(0deg);
+  }
 }

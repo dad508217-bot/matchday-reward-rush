@@ -115,7 +115,10 @@ export function StakeControl({
           disabled={disabled}
           onClick={() => {
             sfx.click();
-            const max = Math.min(GAME_MAX, Math.max(GAME_MIN, Math.floor(useApp.getState().balance)));
+            const max = Math.min(
+              GAME_MAX,
+              Math.max(GAME_MIN, Math.floor(useApp.getState().balance)),
+            );
             setStake(clampStake(max));
           }}
           className="tap h-9 rounded-lg border border-gold/60 bg-gold/10 text-xs font-black text-gold disabled:opacity-40"
@@ -151,7 +154,8 @@ export function celebrate(amount: number, note: string, big = false, word = "win
     sfx.win();
     voice(word);
   }
-  if (amount > 0) s.toast("win", big ? "JACKPOT! 🎉" : "You won! 🎉", `${fmt(amount)} ETB · ${note}`);
+  if (amount > 0)
+    s.toast("win", big ? "JACKPOT! 🎉" : "You won! 🎉", `${fmt(amount)} ETB · ${note}`);
   else s.toast("info", "No win this round", note);
   if (amount > 0 && typeof window !== "undefined") {
     window.dispatchEvent(new CustomEvent("appjet:win", { detail: { big: big || amount >= 500 } }));

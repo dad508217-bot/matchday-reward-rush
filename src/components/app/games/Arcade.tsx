@@ -56,14 +56,23 @@ const Action = ({
       sfx.click();
       onClick();
     }}
-    className={cn(reset ? btnPrimary : btnGold, "mt-2 h-12 w-full text-base font-black disabled:opacity-40")}
+    className={cn(
+      reset ? btnPrimary : btnGold,
+      "mt-2 h-12 w-full text-base font-black disabled:opacity-40",
+    )}
   >
     {reset ? <RotateCcw className="mr-2 inline size-4" /> : <Play className="mr-2 inline size-4" />}
     {label}
   </button>
 );
 
-const Banner = ({ children, tone = "info" }: { children: ReactNode; tone?: "info" | "win" | "lose" }) => (
+const Banner = ({
+  children,
+  tone = "info",
+}: {
+  children: ReactNode;
+  tone?: "info" | "win" | "lose";
+}) => (
   <p
     role="status"
     className={cn(
@@ -114,7 +123,15 @@ function Simple({
   );
 }
 
-function CrashGame({ name, emoji, variant }: { name: string; emoji: string; variant: "buna" | "jet" }) {
+function CrashGame({
+  name,
+  emoji,
+  variant,
+}: {
+  name: string;
+  emoji: string;
+  variant: "buna" | "jet";
+}) {
   const [stake, setStake] = useState(10);
   const [phase, setPhase] = useState<"idle" | "run" | "over">("idle");
   const [mult, setMult] = useState(1);
@@ -132,7 +149,11 @@ function CrashGame({ name, emoji, variant }: { name: string; emoji: string; vari
     setCrashAt(at);
     setMult(1);
     setPhase("run");
-    setNote(variant === "buna" ? "Pouring… cash out before overflow!" : "Flying… cash out before it crashes!");
+    setNote(
+      variant === "buna"
+        ? "Pouring… cash out before overflow!"
+        : "Flying… cash out before it crashes!",
+    );
     if (variant === "buna") sfx.pour();
     else {
       sfx.whoosh();
@@ -187,25 +208,44 @@ function CrashGame({ name, emoji, variant }: { name: string; emoji: string; vari
             <div className="absolute inset-0 opacity-40 [background:radial-gradient(circle_at_20%_80%,#22d3ee,transparent_45%)]" />
             <div
               className="absolute text-5xl transition-transform duration-75"
-              style={{ left: `${8 + pct * 0.65}%`, bottom: `${8 + pct * 0.45}%`, transform: `rotate(-18deg) scale(1.1)` }}
+              style={{
+                left: `${8 + pct * 0.65}%`,
+                bottom: `${8 + pct * 0.45}%`,
+                transform: `rotate(-18deg) scale(1.1)`,
+              }}
             >
               {phase === "over" && mult >= crashAt ? "💥" : "✈️"}
             </div>
-            {pct > 10 && <div className="absolute bottom-2 left-4 right-4 h-1.5 rounded-full bg-gradient-to-r from-primary/80 to-gold" style={{ width: `${pct * 0.8}%` }} />}
+            {pct > 10 && (
+              <div
+                className="absolute bottom-2 left-4 right-4 h-1.5 rounded-full bg-gradient-to-r from-primary/80 to-gold"
+                style={{ width: `${pct * 0.8}%` }}
+              />
+            )}
           </div>
         )}
         <p className="text-5xl font-black tabular-nums gold-text drop-shadow-[0_0_18px_rgba(245,197,66,.55)]">
           {mult.toFixed(2)}x
         </p>
-        <p className="text-xs font-bold uppercase tracking-widest text-primary">{emoji} {name} · 96% RTP</p>
-        <Banner tone={phase === "over" && note.includes("won") ? "win" : phase === "over" ? "lose" : "info"}>
+        <p className="text-xs font-bold uppercase tracking-widest text-primary">
+          {emoji} {name} · 96% RTP
+        </p>
+        <Banner
+          tone={
+            phase === "over" && note.includes("won") ? "win" : phase === "over" ? "lose" : "info"
+          }
+        >
           {note}
         </Banner>
       </Stage>
       <div className="border-t border-border/60 p-3">
         <StakeControl stake={stake} setStake={setStake} disabled={phase === "run"} />
         {phase === "run" ? (
-          <Action label={`Cash Out ${fmt(round2(stake * Math.max(1, mult)))} ETB`} onClick={cashout} reset />
+          <Action
+            label={`Cash Out ${fmt(round2(stake * Math.max(1, mult)))} ETB`}
+            onClick={cashout}
+            reset
+          />
         ) : (
           <Action label={phase === "idle" ? "Start Round" : "Play Again"} onClick={start} />
         )}
@@ -214,7 +254,11 @@ function CrashGame({ name, emoji, variant }: { name: string; emoji: string; vari
   );
 }
 
-function Cups({ name, stake, setStake }: GameProps & { stake: number; setStake: (n: number) => void }) {
+function Cups({
+  name,
+  stake,
+  setStake,
+}: GameProps & { stake: number; setStake: (n: number) => void }) {
   const [busy, setBusy] = useState(false);
   const [gold, setGold] = useState<number | null>(null);
   const [picked, setPicked] = useState<number | null>(null);
@@ -265,7 +309,9 @@ function Cups({ name, stake, setStake }: GameProps & { stake: number; setStake: 
   return (
     <>
       <Stage>
-        <p className="text-xs font-bold uppercase tracking-widest text-primary">🥇 {name} · 96% RTP · Payout {CUP_PAYOUT}x</p>
+        <p className="text-xs font-bold uppercase tracking-widest text-primary">
+          🥇 {name} · 96% RTP · Payout {CUP_PAYOUT}x
+        </p>
         <div className="flex gap-4 py-4">
           {order.map((cup, pos) => {
             const chosen = picked === pos;
@@ -289,17 +335,27 @@ function Cups({ name, stake, setStake }: GameProps & { stake: number; setStake: 
             );
           })}
         </div>
-        <Banner tone={note.includes("Won") ? "win" : note.includes("Empty") ? "lose" : "info"}>{note}</Banner>
+        <Banner tone={note.includes("Won") ? "win" : note.includes("Empty") ? "lose" : "info"}>
+          {note}
+        </Banner>
       </Stage>
       <div className="border-t border-border/60 p-3">
         <StakeControl stake={stake} setStake={setStake} disabled={busy} />
-        <Action label={gold === null ? "Start & Shuffle" : "New Round"} onClick={start} disabled={busy} />
+        <Action
+          label={gold === null ? "Start & Shuffle" : "New Round"}
+          onClick={start}
+          disabled={busy}
+        />
       </div>
     </>
   );
 }
 
-function Penalty({ name, stake, setStake }: GameProps & { stake: number; setStake: (n: number) => void }) {
+function Penalty({
+  name,
+  stake,
+  setStake,
+}: GameProps & { stake: number; setStake: (n: number) => void }) {
   const [busy, setBusy] = useState(false);
   const [corner, setCorner] = useState<number | null>(null);
   const [keeper, setKeeper] = useState<number | null>(null);
@@ -334,9 +390,13 @@ function Penalty({ name, stake, setStake }: GameProps & { stake: number; setStak
   return (
     <>
       <Stage>
-        <p className="text-xs font-bold uppercase tracking-widest text-primary">⚽ {name} · 96% RTP · Payout {PENALTY_PAYOUT}x</p>
+        <p className="text-xs font-bold uppercase tracking-widest text-primary">
+          ⚽ {name} · 96% RTP · Payout {PENALTY_PAYOUT}x
+        </p>
         <div className="relative grid h-52 w-full max-w-xs grid-cols-3 gap-1 overflow-hidden rounded-2xl border-2 border-primary/50 bg-gradient-to-b from-[#0d2a1c] to-[#07150f] p-2 shadow-neon">
-          <div className="col-span-3 flex items-end justify-center pb-2 text-xs font-bold text-primary">⚽ STADIUM GOAL</div>
+          <div className="col-span-3 flex items-end justify-center pb-2 text-xs font-bold text-primary">
+            ⚽ STADIUM GOAL
+          </div>
           {corners.map((c, i) => (
             <button
               key={c}
@@ -353,25 +413,37 @@ function Penalty({ name, stake, setStake }: GameProps & { stake: number; setStak
               {keeper === i && corner !== null ? "🧤" : corner === i ? "⚽" : "🥅"}
             </button>
           ))}
-          <div className="col-span-3 border-t-2 border-white/20 pt-1 text-center text-[10px] font-bold text-muted-foreground">⚡ CROWD CHEER ⚡</div>
+          <div className="col-span-3 border-t-2 border-white/20 pt-1 text-center text-[10px] font-bold text-muted-foreground">
+            ⚡ CROWD CHEER ⚡
+          </div>
         </div>
-        <Banner tone={note.includes("GOAL!") ? "win" : note.includes("Saved") ? "lose" : "info"}>{note}</Banner>
+        <Banner tone={note.includes("GOAL!") ? "win" : note.includes("Saved") ? "lose" : "info"}>
+          {note}
+        </Banner>
       </Stage>
       <div className="border-t border-border/60 p-3">
         <StakeControl stake={stake} setStake={setStake} disabled={busy} />
-        <p className="mt-2 text-center text-xs text-muted-foreground">Tap a corner above to shoot · 10 ETB minimum</p>
+        <p className="mt-2 text-center text-xs text-muted-foreground">
+          Tap a corner above to shoot · 10 ETB minimum
+        </p>
       </div>
     </>
   );
 }
 
-function Stones({ name, stake, setStake }: GameProps & { stake: number; setStake: (n: number) => void }) {
+function Stones({
+  name,
+  stake,
+  setStake,
+}: GameProps & { stake: number; setStake: (n: number) => void }) {
   const [stones, setStones] = useState<Set<number>>(new Set());
   const [revealed, setRevealed] = useState<Set<number>>(new Set());
   const [picks, setPicks] = useState(0);
   const [active, setActive] = useState(false);
   const [dead, setDead] = useState(false);
-  const [note, setNote] = useState("Reveal gold coins and avoid volcanic stones. Cash out anytime.");
+  const [note, setNote] = useState(
+    "Reveal gold coins and avoid volcanic stones. Cash out anytime.",
+  );
 
   const start = () => {
     const err = takeStake(stake, name);
@@ -417,7 +489,9 @@ function Stones({ name, stake, setStake }: GameProps & { stake: number; setStake
   return (
     <>
       <Stage>
-        <p className="text-xs font-bold uppercase tracking-widest text-primary">💎 {name} · 96% RTP</p>
+        <p className="text-xs font-bold uppercase tracking-widest text-primary">
+          💎 {name} · 96% RTP
+        </p>
         <div className="grid grid-cols-5 gap-1.5 rounded-2xl border border-gold/30 bg-[#0d1020] p-2 shadow-gold">
           {Array.from({ length: 25 }, (_, i) => {
             const open = revealed.has(i);
@@ -443,13 +517,30 @@ function Stones({ name, stake, setStake }: GameProps & { stake: number; setStake
             );
           })}
         </div>
-        <p className="text-lg font-black gold-text tabular-nums">{mult}x · {picks} picks</p>
-        <Banner tone={note.includes("won") ? "win" : note.includes("lost") || note.includes("stone!") ? "lose" : "info"}>{note}</Banner>
+        <p className="text-lg font-black gold-text tabular-nums">
+          {mult}x · {picks} picks
+        </p>
+        <Banner
+          tone={
+            note.includes("won")
+              ? "win"
+              : note.includes("lost") || note.includes("stone!")
+                ? "lose"
+                : "info"
+          }
+        >
+          {note}
+        </Banner>
       </Stage>
       <div className="border-t border-border/60 p-3">
         <StakeControl stake={stake} setStake={setStake} disabled={active} />
         {active ? (
-          <Action label={picks > 0 ? `Cash Out ${fmt(round2(stake * mult))} ETB` : "Pick a tile to begin"} onClick={cashout} disabled={picks === 0} reset />
+          <Action
+            label={picks > 0 ? `Cash Out ${fmt(round2(stake * mult))} ETB` : "Pick a tile to begin"}
+            onClick={cashout}
+            disabled={picks === 0}
+            reset
+          />
         ) : (
           <Action label={dead || revealed.size > 0 ? "New Round" : "Start Round"} onClick={start} />
         )}
@@ -458,7 +549,11 @@ function Stones({ name, stake, setStake }: GameProps & { stake: number; setStake
   );
 }
 
-function AxumWheel({ name, stake, setStake }: GameProps & { stake: number; setStake: (n: number) => void }) {
+function AxumWheel({
+  name,
+  stake,
+  setStake,
+}: GameProps & { stake: number; setStake: (n: number) => void }) {
   const [busy, setBusy] = useState(false);
   const [rot, setRot] = useState(0);
   const [hit, setHit] = useState<number | null>(null);
@@ -500,29 +595,52 @@ function AxumWheel({ name, stake, setStake }: GameProps & { stake: number; setSt
   ).join(", ");
 
   return (
-    <Simple stake={stake} setStake={setStake} busy={busy} label={hit === null ? `Spin Wheel · ${round2(stake * WHEEL_PAYOUTS[10]!)}x max` : "Spin Again"} onPlay={spin}>
-      <p className="text-xs font-bold uppercase tracking-widest text-primary">🎡 {name} · 96% RTP</p>
+    <Simple
+      stake={stake}
+      setStake={setStake}
+      busy={busy}
+      label={
+        hit === null ? `Spin Wheel · ${round2(stake * WHEEL_PAYOUTS[10]!)}x max` : "Spin Again"
+      }
+      onPlay={spin}
+    >
+      <p className="text-xs font-bold uppercase tracking-widest text-primary">
+        🎡 {name} · 96% RTP
+      </p>
       <div className="relative grid size-64 place-items-center">
         <div
           className="absolute inset-0 rounded-full border-4 border-gold shadow-[0_0_35px_rgba(245,197,66,.55)] transition-transform duration-[1800ms] ease-out"
           style={{ background: `conic-gradient(${segments})`, transform: `rotate(${rot}deg)` }}
         />
-        <div className="relative z-10 grid size-20 place-items-center rounded-full border-4 border-gold bg-background text-3xl">☀️</div>
+        <div className="relative z-10 grid size-20 place-items-center rounded-full border-4 border-gold bg-background text-3xl">
+          ☀️
+        </div>
         <div className="absolute -top-1 z-20 text-2xl text-gold drop-shadow">▼</div>
       </div>
       <p className="text-sm font-black text-gold">
-        Segments: {WHEEL_PAYOUTS.slice(0, 6).map((v) => `${v}x`).join(" · ")}
+        Segments:{" "}
+        {WHEEL_PAYOUTS.slice(0, 6)
+          .map((v) => `${v}x`)
+          .join(" · ")}
       </p>
-      <Banner tone={note.includes("won") ? "win" : note.includes("returned") ? "lose" : "info"}>{note}</Banner>
+      <Banner tone={note.includes("won") ? "win" : note.includes("returned") ? "lose" : "info"}>
+        {note}
+      </Banner>
     </Simple>
   );
 }
 
-function Plinko({ name, stake, setStake }: GameProps & { stake: number; setStake: (n: number) => void }) {
+function Plinko({
+  name,
+  stake,
+  setStake,
+}: GameProps & { stake: number; setStake: (n: number) => void }) {
   const [busy, setBusy] = useState(false);
   const [slot, setSlot] = useState<number | null>(null);
   const [bucket, setBucket] = useState<number | null>(null);
-  const [note, setNote] = useState("Drop a glowing ball through the pegs into the multiplier slots.");
+  const [note, setNote] = useState(
+    "Drop a glowing ball through the pegs into the multiplier slots.",
+  );
 
   const drop = () => {
     const err = takeStake(stake, name);
@@ -555,18 +673,39 @@ function Plinko({ name, stake, setStake }: GameProps & { stake: number; setStake
   };
 
   return (
-    <Simple stake={stake} setStake={setStake} busy={busy} label={busy ? "Dropping…" : "Drop Ball"} onPlay={drop}>
-      <p className="text-xs font-bold uppercase tracking-widest text-primary">🔻 {name} · 96% RTP · 12 rows</p>
+    <Simple
+      stake={stake}
+      setStake={setStake}
+      busy={busy}
+      label={busy ? "Dropping…" : "Drop Ball"}
+      onPlay={drop}
+    >
+      <p className="text-xs font-bold uppercase tracking-widest text-primary">
+        🔻 {name} · 96% RTP · 12 rows
+      </p>
       <div className="relative w-full max-w-sm rounded-2xl border border-primary/30 bg-gradient-to-b from-[#10142b] to-[#0a0c18] p-3">
         <div className="grid grid-cols-13 gap-1 pb-3 text-center text-[10px]">
           {Array.from({ length: 9 }, (_, r) => (
-            <div key={r} className="col-span-13 flex justify-center gap-4" style={{ paddingLeft: r * 6, paddingRight: r * 6 }}>
-              {Array.from({ length: r + 3 }, (_, p) => <span key={p} className="size-2 rounded-full bg-gold/70 shadow-[0_0_8px_gold]" />)}
+            <div
+              key={r}
+              className="col-span-13 flex justify-center gap-4"
+              style={{ paddingLeft: r * 6, paddingRight: r * 6 }}
+            >
+              {Array.from({ length: r + 3 }, (_, p) => (
+                <span key={p} className="size-2 rounded-full bg-gold/70 shadow-[0_0_8px_gold]" />
+              ))}
             </div>
           ))}
         </div>
         <div className="relative h-10">
-          {busy && <span className="absolute top-0 animate-bounce text-2xl" style={{ left: `${8 + (slot ?? 6) * 7.2}%` }}>⚪</span>}
+          {busy && (
+            <span
+              className="absolute top-0 animate-bounce text-2xl"
+              style={{ left: `${8 + (slot ?? 6) * 7.2}%` }}
+            >
+              ⚪
+            </span>
+          )}
         </div>
         <div className="grid grid-cols-13 gap-1">
           {PLINKO_PAYOUTS.map((v, i) => (
@@ -574,7 +713,9 @@ function Plinko({ name, stake, setStake }: GameProps & { stake: number; setStake
               key={i}
               className={cn(
                 "rounded-md border px-0.5 py-2 text-center text-[9px] font-black",
-                bucket === i ? "border-gold bg-gold text-gold-foreground" : "border-primary/25 bg-secondary text-primary",
+                bucket === i
+                  ? "border-gold bg-gold text-gold-foreground"
+                  : "border-primary/25 bg-secondary text-primary",
               )}
             >
               {v}x
@@ -582,12 +723,18 @@ function Plinko({ name, stake, setStake }: GameProps & { stake: number; setStake
           ))}
         </div>
       </div>
-      <Banner tone={note.includes("won") ? "win" : note.includes("Landed at") ? "lose" : "info"}>{note}</Banner>
+      <Banner tone={note.includes("won") ? "win" : note.includes("Landed at") ? "lose" : "info"}>
+        {note}
+      </Banner>
     </Simple>
   );
 }
 
-function Dice({ name, stake, setStake }: GameProps & { stake: number; setStake: (n: number) => void }) {
+function Dice({
+  name,
+  stake,
+  setStake,
+}: GameProps & { stake: number; setStake: (n: number) => void }) {
   const [pick, setPick] = useState<"high" | "low">("high");
   const [busy, setBusy] = useState(false);
   const [dice, setDice] = useState([6, 6]);
@@ -626,41 +773,75 @@ function Dice({ name, stake, setStake }: GameProps & { stake: number; setStake: 
 
   const faces = ["⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
   return (
-    <Simple stake={stake} setStake={setStake} busy={busy} label={`Roll ${pick === "high" ? "High" : "Low"}`} onPlay={play}>
-      <p className="text-xs font-bold uppercase tracking-widest text-primary">🎲 {name} · 96% RTP · Payout {DICE_PAYOUT}x</p>
+    <Simple
+      stake={stake}
+      setStake={setStake}
+      busy={busy}
+      label={`Roll ${pick === "high" ? "High" : "Low"}`}
+      onPlay={play}
+    >
+      <p className="text-xs font-bold uppercase tracking-widest text-primary">
+        🎲 {name} · 96% RTP · Payout {DICE_PAYOUT}x
+      </p>
       <div className="flex gap-3">
         {(["high", "low"] as const).map((v) => (
           <button
             key={v}
             type="button"
             disabled={busy}
-            onClick={() => { setPick(v); sfx.click(); }}
+            onClick={() => {
+              setPick(v);
+              sfx.click();
+            }}
             className={cn(
               "tap h-11 rounded-xl border px-5 text-sm font-black",
-              pick === v ? "border-gold bg-gold/15 text-gold" : "border-border bg-secondary text-muted-foreground",
+              pick === v
+                ? "border-gold bg-gold/15 text-gold"
+                : "border-border bg-secondary text-muted-foreground",
             )}
           >
             {v === "high" ? "High 8–12" : "Low 2–6"}
           </button>
         ))}
       </div>
-      <div className={cn("flex gap-5 py-4 text-7xl drop-shadow-[0_0_16px_rgba(245,197,66,.5)]", busy && "animate-bounce")}>
+      <div
+        className={cn(
+          "flex gap-5 py-4 text-7xl drop-shadow-[0_0_16px_rgba(245,197,66,.5)]",
+          busy && "animate-bounce",
+        )}
+      >
         <span>{faces[dice[0]! - 1]!}</span>
         <span>{faces[dice[1]! - 1]!}</span>
       </div>
       <p className="text-2xl font-black gold-text">{dice[0]! + dice[1]!}</p>
-      <Banner tone={note.includes("won") ? "win" : note.includes("Missed") || note.includes("Seven") ? "lose" : "info"}>{note}</Banner>
+      <Banner
+        tone={
+          note.includes("won")
+            ? "win"
+            : note.includes("Missed") || note.includes("Seven")
+              ? "lose"
+              : "info"
+        }
+      >
+        {note}
+      </Banner>
     </Simple>
   );
 }
 
-function Tower({ name, stake, setStake }: GameProps & { stake: number; setStake: (n: number) => void }) {
+function Tower({
+  name,
+  stake,
+  setStake,
+}: GameProps & { stake: number; setStake: (n: number) => void }) {
   const [floor, setFloor] = useState(0);
   const [active, setActive] = useState(false);
   const [trap, setTrap] = useState(0);
   const [chosen, setChosen] = useState<number | null>(null);
   const [dead, setDead] = useState(false);
-  const [note, setNote] = useState("Climb the tower: pick one door per floor. Avoid the trap and cash out anytime.");
+  const [note, setNote] = useState(
+    "Climb the tower: pick one door per floor. Avoid the trap and cash out anytime.",
+  );
 
   const start = () => {
     const err = takeStake(stake, name);
@@ -711,17 +892,25 @@ function Tower({ name, stake, setStake }: GameProps & { stake: number; setStake:
   return (
     <>
       <Stage>
-        <p className="text-xs font-bold uppercase tracking-widest text-primary">🏰 {name} · 96% RTP</p>
+        <p className="text-xs font-bold uppercase tracking-widest text-primary">
+          🏰 {name} · 96% RTP
+        </p>
         <div className="flex w-full max-w-sm flex-col-reverse gap-1.5 rounded-2xl border border-gold/30 bg-[#0d1022] p-3">
           {Array.from({ length: 8 }, (_, f) => (
             <div
               key={f}
               className={cn(
                 "flex items-center gap-2 rounded-xl border px-2 py-1.5",
-                f < floor ? "border-primary/50 bg-primary/10" : f === floor ? "border-gold/60 bg-gold/5" : "border-border/60 opacity-70",
+                f < floor
+                  ? "border-primary/50 bg-primary/10"
+                  : f === floor
+                    ? "border-gold/60 bg-gold/5"
+                    : "border-border/60 opacity-70",
               )}
             >
-              <span className="w-10 text-[10px] font-black text-muted-foreground">{towerMultiplier(f + 1)}x</span>
+              <span className="w-10 text-[10px] font-black text-muted-foreground">
+                {towerMultiplier(f + 1)}x
+              </span>
               {[0, 1, 2].map((d) => (
                 <button
                   key={d}
@@ -731,7 +920,13 @@ function Tower({ name, stake, setStake }: GameProps & { stake: number; setStake:
                   onClick={() => choose(d)}
                   className={cn(
                     "tap h-8 flex-1 rounded-lg border text-sm",
-                    f < floor ? "border-primary text-primary" : f === floor && chosen === d ? (dead ? "border-destructive bg-destructive/25" : "border-gold bg-gold/25") : "border-border bg-secondary",
+                    f < floor
+                      ? "border-primary text-primary"
+                      : f === floor && chosen === d
+                        ? dead
+                          ? "border-destructive bg-destructive/25"
+                          : "border-gold bg-gold/25"
+                        : "border-border bg-secondary",
                   )}
                 >
                   {f < floor ? "✅" : f === floor && chosen === d ? (dead ? "💀" : "🚪") : "🚪"}
@@ -740,13 +935,22 @@ function Tower({ name, stake, setStake }: GameProps & { stake: number; setStake:
             </div>
           ))}
         </div>
-        <p className="font-black gold-text">{mult}x · Floor {floor}</p>
-        <Banner tone={note.includes("won") ? "win" : note.includes("Trap") ? "lose" : "info"}>{note}</Banner>
+        <p className="font-black gold-text">
+          {mult}x · Floor {floor}
+        </p>
+        <Banner tone={note.includes("won") ? "win" : note.includes("Trap") ? "lose" : "info"}>
+          {note}
+        </Banner>
       </Stage>
       <div className="border-t border-border/60 p-3">
         <StakeControl stake={stake} setStake={setStake} disabled={active} />
         {active ? (
-          <Action label={floor > 0 ? `Cash Out ${fmt(round2(stake * mult))} ETB` : "Choose a door above"} onClick={cashout} disabled={floor === 0} reset />
+          <Action
+            label={floor > 0 ? `Cash Out ${fmt(round2(stake * mult))} ETB` : "Choose a door above"}
+            onClick={cashout}
+            disabled={floor === 0}
+            reset
+          />
         ) : (
           <Action label={dead || floor > 0 ? "New Climb" : "Start Climb"} onClick={start} />
         )}
@@ -755,7 +959,11 @@ function Tower({ name, stake, setStake }: GameProps & { stake: number; setStake:
   );
 }
 
-function CoinFlip({ name, stake, setStake }: GameProps & { stake: number; setStake: (n: number) => void }) {
+function CoinFlip({
+  name,
+  stake,
+  setStake,
+}: GameProps & { stake: number; setStake: (n: number) => void }) {
   const [pick, setPick] = useState<"heads" | "tails">("heads");
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<"heads" | "tails" | null>(null);
@@ -786,16 +994,30 @@ function CoinFlip({ name, stake, setStake }: GameProps & { stake: number; setSta
   };
 
   return (
-    <Simple stake={stake} setStake={setStake} busy={busy} label={`Flip · ${pick.toUpperCase()}`} onPlay={flip}>
-      <p className="text-xs font-bold uppercase tracking-widest text-primary">🪙 {name} · 96% RTP · Payout {COINFLIP_PAYOUT}x</p>
+    <Simple
+      stake={stake}
+      setStake={setStake}
+      busy={busy}
+      label={`Flip · ${pick.toUpperCase()}`}
+      onPlay={flip}
+    >
+      <p className="text-xs font-bold uppercase tracking-widest text-primary">
+        🪙 {name} · 96% RTP · Payout {COINFLIP_PAYOUT}x
+      </p>
       <div className="flex gap-3">
         {(["heads", "tails"] as const).map((v) => (
           <button
             key={v}
             type="button"
             disabled={busy}
-            onClick={() => { setPick(v); sfx.click(); }}
-            className={cn("tap rounded-xl border px-5 py-2 text-sm font-black uppercase", pick === v ? "border-gold bg-gold/15 text-gold" : "border-border bg-secondary")}
+            onClick={() => {
+              setPick(v);
+              sfx.click();
+            }}
+            className={cn(
+              "tap rounded-xl border px-5 py-2 text-sm font-black uppercase",
+              pick === v ? "border-gold bg-gold/15 text-gold" : "border-border bg-secondary",
+            )}
           >
             {v === "heads" ? "👑 Heads" : "🦅 Tails"}
           </button>
@@ -804,12 +1026,18 @@ function CoinFlip({ name, stake, setStake }: GameProps & { stake: number; setSta
       <div className={cn("gold-coin-3d my-4", busy && "coin-spin")}>
         {result === "tails" ? "🦅" : "👑"}
       </div>
-      <Banner tone={note.includes("Won") ? "win" : note.includes("try again") ? "lose" : "info"}>{note}</Banner>
+      <Banner tone={note.includes("Won") ? "win" : note.includes("try again") ? "lose" : "info"}>
+        {note}
+      </Banner>
     </Simple>
   );
 }
 
-function Limbo({ name, stake, setStake }: GameProps & { stake: number; setStake: (n: number) => void }) {
+function Limbo({
+  name,
+  stake,
+  setStake,
+}: GameProps & { stake: number; setStake: (n: number) => void }) {
   const [target, setTarget] = useState(2);
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<number | null>(null);
@@ -840,9 +1068,19 @@ function Limbo({ name, stake, setStake }: GameProps & { stake: number; setStake:
   };
 
   return (
-    <Simple stake={stake} setStake={setStake} busy={busy} label={`Launch ${target.toFixed(2)}x`} onPlay={launch}>
-      <p className="text-xs font-bold uppercase tracking-widest text-primary">🚀 {name} · 96% RTP</p>
-      <div className="text-7xl drop-shadow-[0_0_20px_rgba(34,211,238,.7)]">{busy ? "🚀" : result !== null && result >= target ? "🌕" : "🛰️"}</div>
+    <Simple
+      stake={stake}
+      setStake={setStake}
+      busy={busy}
+      label={`Launch ${target.toFixed(2)}x`}
+      onPlay={launch}
+    >
+      <p className="text-xs font-bold uppercase tracking-widest text-primary">
+        🚀 {name} · 96% RTP
+      </p>
+      <div className="text-7xl drop-shadow-[0_0_20px_rgba(34,211,238,.7)]">
+        {busy ? "🚀" : result !== null && result >= target ? "🌕" : "🛰️"}
+      </div>
       <label className="w-full max-w-xs text-sm font-bold text-muted-foreground">
         Target multiplier
         <input
@@ -859,27 +1097,48 @@ function Limbo({ name, stake, setStake }: GameProps & { stake: number; setStake:
       </label>
       <div className="flex gap-2">
         {[1.5, 2, 5, 10].map((v) => (
-          <button key={v} type="button" disabled={busy} onClick={() => { setTarget(v); sfx.click(); }} className="tap rounded-lg border border-primary/40 bg-secondary px-3 py-2 text-xs font-black text-primary">
+          <button
+            key={v}
+            type="button"
+            disabled={busy}
+            onClick={() => {
+              setTarget(v);
+              sfx.click();
+            }}
+            className="tap rounded-lg border border-primary/40 bg-secondary px-3 py-2 text-xs font-black text-primary"
+          >
             {v}x
           </button>
         ))}
       </div>
-      {result !== null && <p className="text-lg font-black tabular-nums gold-text">Landed: {result.toFixed(2)}x</p>}
-      <Banner tone={note.includes("won") ? "win" : note.includes("crashed") ? "lose" : "info"}>{note}</Banner>
+      {result !== null && (
+        <p className="text-lg font-black tabular-nums gold-text">Landed: {result.toFixed(2)}x</p>
+      )}
+      <Banner tone={note.includes("won") ? "win" : note.includes("crashed") ? "lose" : "info"}>
+        {note}
+      </Banner>
     </Simple>
   );
 }
 
-function Keno({ name, stake, setStake }: GameProps & { stake: number; setStake: (n: number) => void }) {
+function Keno({
+  name,
+  stake,
+  setStake,
+}: GameProps & { stake: number; setStake: (n: number) => void }) {
   const [picks, setPicks] = useState<number[]>([]);
   const [drawn, setDrawn] = useState<number[]>([]);
   const [busy, setBusy] = useState(false);
-  const [note, setNote] = useState("Pick 4 numbers from 1–80, then draw 20 numbers for instant wins.");
+  const [note, setNote] = useState(
+    "Pick 4 numbers from 1–80, then draw 20 numbers for instant wins.",
+  );
 
   const toggle = (n: number) => {
     if (busy) return;
     sfx.click();
-    setPicks((p) => (p.includes(n) ? p.filter((x) => x !== n) : p.length < KENO_SPOTS ? [...p, n] : p));
+    setPicks((p) =>
+      p.includes(n) ? p.filter((x) => x !== n) : p.length < KENO_SPOTS ? [...p, n] : p,
+    );
     setDrawn([]);
     setNote("Choose 4 numbers, then press Draw.");
   };
@@ -910,7 +1169,9 @@ function Keno({ name, stake, setStake }: GameProps & { stake: number; setStake: 
   return (
     <>
       <Stage>
-        <p className="text-xs font-bold uppercase tracking-widest text-primary">🔢 {name} · 96% RTP · {picks.length}/{KENO_SPOTS} picked</p>
+        <p className="text-xs font-bold uppercase tracking-widest text-primary">
+          🔢 {name} · 96% RTP · {picks.length}/{KENO_SPOTS} picked
+        </p>
         <div className="grid grid-cols-10 gap-1">
           {Array.from({ length: 80 }, (_, i) => i + 1).map((n) => {
             const picked = picks.includes(n);
@@ -941,20 +1202,31 @@ function Keno({ name, stake, setStake }: GameProps & { stake: number; setStake: 
         </div>
         {drawn.length > 0 && (
           <p className="text-[11px] font-bold text-muted-foreground">
-            Drawn: {drawn.sort((a, b) => a - b).join(", ")} · Payouts {KENO_PAYOUTS.slice(1).join("x / ")}x
+            Drawn: {drawn.sort((a, b) => a - b).join(", ")} · Payouts{" "}
+            {KENO_PAYOUTS.slice(1).join("x / ")}x
           </p>
         )}
-        <Banner tone={note.includes("won") ? "win" : note.includes("No hits") ? "lose" : "info"}>{note}</Banner>
+        <Banner tone={note.includes("won") ? "win" : note.includes("No hits") ? "lose" : "info"}>
+          {note}
+        </Banner>
       </Stage>
       <div className="border-t border-border/60 p-3">
         <StakeControl stake={stake} setStake={setStake} disabled={busy} />
-        <Action label={busy ? "Drawing…" : "Draw 20 Numbers"} onClick={draw} disabled={busy || picks.length !== KENO_SPOTS} />
+        <Action
+          label={busy ? "Drawing…" : "Draw 20 Numbers"}
+          onClick={draw}
+          disabled={busy || picks.length !== KENO_SPOTS}
+        />
       </div>
     </>
   );
 }
 
-function Chest({ name, stake, setStake }: GameProps & { stake: number; setStake: (n: number) => void }) {
+function Chest({
+  name,
+  stake,
+  setStake,
+}: GameProps & { stake: number; setStake: (n: number) => void }) {
   const [busy, setBusy] = useState(false);
   const [picked, setPicked] = useState<number | null>(null);
   const [outcomes, setOutcomes] = useState<number[]>([]);
@@ -966,7 +1238,9 @@ function Chest({ name, stake, setStake }: GameProps & { stake: number; setStake:
     if (err) return setNote(err);
     setBusy(true);
     setPicked(i);
-    const values = Array.from({ length: 4 }, () => CHEST_PICK(Math.random)).map((n) => CHEST_PAYOUTS[n]!);
+    const values = Array.from({ length: 4 }, () => CHEST_PICK(Math.random)).map(
+      (n) => CHEST_PAYOUTS[n]!,
+    );
     setOutcomes(values);
     sfx.whoosh();
     setNote("Opening chest…");
@@ -988,7 +1262,9 @@ function Chest({ name, stake, setStake }: GameProps & { stake: number; setStake:
   return (
     <>
       <Stage>
-        <p className="text-xs font-bold uppercase tracking-widest text-primary">🧰 {name} · 96% RTP</p>
+        <p className="text-xs font-bold uppercase tracking-widest text-primary">
+          🧰 {name} · 96% RTP
+        </p>
         <div className="grid w-full max-w-sm grid-cols-2 gap-3">
           {[0, 1, 2, 3].map((i) => (
             <button
@@ -999,24 +1275,38 @@ function Chest({ name, stake, setStake }: GameProps & { stake: number; setStake:
               onClick={() => open(i)}
               className={cn(
                 "tap grid h-28 place-items-center rounded-2xl border-2 text-5xl transition-all",
-                picked === i ? "border-gold bg-gold/20 shadow-gold" : "border-primary/35 bg-gradient-to-br from-[#1a1420] to-[#0b0d18]",
+                picked === i
+                  ? "border-gold bg-gold/20 shadow-gold"
+                  : "border-primary/35 bg-gradient-to-br from-[#1a1420] to-[#0b0d18]",
               )}
             >
-              {picked === i && outcomes[i] !== undefined ? (outcomes[i] > 1 ? `💰 ${outcomes[i]}x` : "🕸️") : "🧰"}
+              {picked === i && outcomes[i] !== undefined
+                ? outcomes[i] > 1
+                  ? `💰 ${outcomes[i]}x`
+                  : "🕸️"
+                : "🧰"}
             </button>
           ))}
         </div>
-        <Banner tone={note.includes("won") ? "win" : note.includes("Empty") ? "lose" : "info"}>{note}</Banner>
+        <Banner tone={note.includes("won") ? "win" : note.includes("Empty") ? "lose" : "info"}>
+          {note}
+        </Banner>
       </Stage>
       <div className="border-t border-border/60 p-3">
         <StakeControl stake={stake} setStake={setStake} disabled={busy} />
-        <p className="mt-2 text-center text-xs text-muted-foreground">Tap a chest above to open it · Payouts up to {CHEST_PAYOUTS[3]}x</p>
+        <p className="mt-2 text-center text-xs text-muted-foreground">
+          Tap a chest above to open it · Payouts up to {CHEST_PAYOUTS[3]}x
+        </p>
       </div>
     </>
   );
 }
 
-function HiLo({ name, stake, setStake }: GameProps & { stake: number; setStake: (n: number) => void }) {
+function HiLo({
+  name,
+  stake,
+  setStake,
+}: GameProps & { stake: number; setStake: (n: number) => void }) {
   const [card, setCard] = useState(() => drawCard(Math.random));
   const [next, setNext] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
@@ -1044,7 +1334,9 @@ function HiLo({ name, stake, setStake }: GameProps & { stake: number; setStake: 
         const mult = hiLoPayout(card, dir);
         const amount = round2(stake * mult);
         celebrate(amount, `${name} ${dir} ${mult}x`, mult >= 4);
-        setNote(`${cardLabel(card)} → ${cardLabel(n)} — ${dir.toUpperCase()} won ${fmt(amount)} ETB`);
+        setNote(
+          `${cardLabel(card)} → ${cardLabel(n)} — ${dir.toUpperCase()} won ${fmt(amount)} ETB`,
+        );
       } else {
         sfx.boom();
         celebrate(0, `${name} ${dir}`);
@@ -1059,25 +1351,54 @@ function HiLo({ name, stake, setStake }: GameProps & { stake: number; setStake: 
   return (
     <>
       <Stage>
-        <p className="text-xs font-bold uppercase tracking-widest text-primary">🃏 {name} · 96% RTP</p>
+        <p className="text-xs font-bold uppercase tracking-widest text-primary">
+          🃏 {name} · 96% RTP
+        </p>
         <div className="flex items-center gap-4 py-4">
           <div className="grid h-36 w-24 place-items-center rounded-2xl border-2 border-gold bg-gradient-to-br from-white via-[#f8e9bf] to-[#d8b45a] text-3xl font-black text-black shadow-gold">
             {cardLabel(card)}
           </div>
           <div className="text-2xl text-primary">→</div>
-          <div className={cn("grid h-36 w-24 place-items-center rounded-2xl border-2 text-3xl font-black shadow-neon", next === null ? "border-primary/40 bg-secondary text-primary" : "border-gold bg-white text-black")}>
+          <div
+            className={cn(
+              "grid h-36 w-24 place-items-center rounded-2xl border-2 text-3xl font-black shadow-neon",
+              next === null
+                ? "border-primary/40 bg-secondary text-primary"
+                : "border-gold bg-white text-black",
+            )}
+          >
             {next === null ? "?" : cardLabel(next)}
           </div>
         </div>
         <div className="flex gap-2">
-          <button type="button" disabled={busy || cardValue(card) === 14} onClick={() => guess("high")} className={cn(btnPrimary, "h-11 px-4 text-sm font-black disabled:opacity-40")}>
+          <button
+            type="button"
+            disabled={busy || cardValue(card) === 14}
+            onClick={() => guess("high")}
+            className={cn(btnPrimary, "h-11 px-4 text-sm font-black disabled:opacity-40")}
+          >
             ⬆ Higher {highMult > 0 ? `${highMult}x` : ""}
           </button>
-          <button type="button" disabled={busy || cardValue(card) === 2} onClick={() => guess("low")} className={cn(btnGold, "h-11 px-4 text-sm font-black disabled:opacity-40")}>
+          <button
+            type="button"
+            disabled={busy || cardValue(card) === 2}
+            onClick={() => guess("low")}
+            className={cn(btnGold, "h-11 px-4 text-sm font-black disabled:opacity-40")}
+          >
             ⬇ Lower {lowMult > 0 ? `${lowMult}x` : ""}
           </button>
         </div>
-        <Banner tone={note.includes("won") ? "win" : note.includes("missed") || note.includes("tie loses") ? "lose" : "info"}>{note}</Banner>
+        <Banner
+          tone={
+            note.includes("won")
+              ? "win"
+              : note.includes("missed") || note.includes("tie loses")
+                ? "lose"
+                : "info"
+          }
+        >
+          {note}
+        </Banner>
       </Stage>
       <div className="border-t border-border/60 p-3">
         <StakeControl stake={stake} setStake={setStake} disabled={busy} />
@@ -1086,10 +1407,16 @@ function HiLo({ name, stake, setStake }: GameProps & { stake: number; setStake: 
   );
 }
 
-function Slots({ name, stake, setStake }: GameProps & { stake: number; setStake: (n: number) => void }) {
+function Slots({
+  name,
+  stake,
+  setStake,
+}: GameProps & { stake: number; setStake: (n: number) => void }) {
   const [busy, setBusy] = useState(false);
   const [reels, setReels] = useState<string[]>(["7️⃣", "💎", "🔔"]);
-  const [note, setNote] = useState("Pull the Mega 777 neon slots. 3 reels, jackpot animation, 97% RTP.");
+  const [note, setNote] = useState(
+    "Pull the Mega 777 neon slots. 3 reels, jackpot animation, 97% RTP.",
+  );
 
   const spin = () => {
     const err = takeStake(stake, name);
@@ -1110,9 +1437,15 @@ function Slots({ name, stake, setStake }: GameProps & { stake: number; setStake:
         const amount = round2(stake * res.multiplier);
         if (res.multiplier > 0) {
           const jackpot = res.reels[0] === 0 && res.reels[1] === 0 && res.reels[2] === 0;
-          celebrate(amount, jackpot ? "777 JACKPOT!" : `${name} ${res.multiplier}x`, res.multiplier >= 8);
+          celebrate(
+            amount,
+            jackpot ? "777 JACKPOT!" : `${name} ${res.multiplier}x`,
+            res.multiplier >= 8,
+          );
           if (jackpot) voice("jackpot");
-          setNote(`${jackpot ? "💰 777 JACKPOT!" : `${res.multiplier}x win!`} Won ${fmt(amount)} ETB`);
+          setNote(
+            `${jackpot ? "💰 777 JACKPOT!" : `${res.multiplier}x win!`} Won ${fmt(amount)} ETB`,
+          );
         } else {
           sfx.boom();
           celebrate(0, "No matching symbols");
@@ -1123,20 +1456,48 @@ function Slots({ name, stake, setStake }: GameProps & { stake: number; setStake:
   };
 
   return (
-    <Simple stake={stake} setStake={setStake} busy={busy} label={busy ? "Spinning…" : "Spin Reels"} onPlay={spin}>
-      <p className="text-xs font-bold uppercase tracking-widest text-primary">🎰 {name} · 97% RTP</p>
+    <Simple
+      stake={stake}
+      setStake={setStake}
+      busy={busy}
+      label={busy ? "Spinning…" : "Spin Reels"}
+      onPlay={spin}
+    >
+      <p className="text-xs font-bold uppercase tracking-widest text-primary">
+        🎰 {name} · 97% RTP
+      </p>
       <div className="w-full max-w-xs rounded-2xl border-2 border-gold bg-gradient-to-b from-[#241033] to-[#090b16] p-4 shadow-[0_0_35px_rgba(245,197,66,.45)]">
-        <div className="mb-2 text-center text-xs font-black tracking-[0.3em] text-gold">MEGA 777</div>
+        <div className="mb-2 text-center text-xs font-black tracking-[0.3em] text-gold">
+          MEGA 777
+        </div>
         <div className="grid grid-cols-3 gap-2">
           {reels.map((sym, i) => (
-            <div key={i} className={cn("grid h-28 place-items-center rounded-xl border border-primary/40 bg-white/95 text-5xl shadow-inner", busy && "animate-pulse")}>
+            <div
+              key={i}
+              className={cn(
+                "grid h-28 place-items-center rounded-xl border border-primary/40 bg-white/95 text-5xl shadow-inner",
+                busy && "animate-pulse",
+              )}
+            >
               {sym}
             </div>
           ))}
         </div>
-        <div className="mt-3 rounded-lg bg-gold/15 py-1 text-center text-[10px] font-bold text-gold">🎉 JACKPOT ANIMATION 🎉</div>
+        <div className="mt-3 rounded-lg bg-gold/15 py-1 text-center text-[10px] font-bold text-gold">
+          🎉 JACKPOT ANIMATION 🎉
+        </div>
       </div>
-      <Banner tone={note.includes("Won") || note.includes("JACKPOT") ? "win" : note.includes("No match") ? "lose" : "info"}>{note}</Banner>
+      <Banner
+        tone={
+          note.includes("Won") || note.includes("JACKPOT")
+            ? "win"
+            : note.includes("No match")
+              ? "lose"
+              : "info"
+        }
+      >
+        {note}
+      </Banner>
     </Simple>
   );
 }
@@ -1186,10 +1547,7 @@ export function Arcade(props: GameProps) {
     }
   }, [props, common]);
   return (
-    <GameShell
-      title={`${props.emoji} ${props.name}`}
-      controls={null as unknown as ReactNode}
-    >
+    <GameShell title={`${props.emoji} ${props.name}`} controls={null as unknown as ReactNode}>
       {body}
     </GameShell>
   );

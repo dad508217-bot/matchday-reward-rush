@@ -1,11 +1,6 @@
 // Receipt OCR and pure verification helpers.
 // The OCR engine runs entirely in the browser from local assets under /ocr.
-import {
-  DEPOSIT_MAX,
-  DEPOSIT_MIN,
-  RECEIVING_ACCOUNTS,
-  depositError,
-} from "./rules";
+import { DEPOSIT_MAX, DEPOSIT_MIN, RECEIVING_ACCOUNTS, depositError } from "./rules";
 
 export type ReceiptCheck = {
   ok: boolean;
@@ -66,10 +61,7 @@ export function hasAccountNumber(text: string, method: string) {
   const account = RECEIVING_ACCOUNTS.find((a) => a.method === method);
   if (!account) return false;
   const compact = text.replace(/[^0-9OoIl|Ss]/g, "");
-  const normalized = compact
-    .replace(/[Oo]/g, "0")
-    .replace(/[Il|]/g, "1")
-    .replace(/Ss/g, "5");
+  const normalized = compact.replace(/[Oo]/g, "0").replace(/[Il|]/g, "1").replace(/Ss/g, "5");
   const expected = digits(account.number);
   if (normalized.includes(expected)) return true;
   // Some receipts print account numbers in 3-4 digit groups with separators.
@@ -113,8 +105,7 @@ export function verifyReceiptText(text: string, method: string): ReceiptCheck {
   const nameOk = hasRecipientName(text);
   const accountOk = account ? hasAccountNumber(text, method) : false;
   const amount = parseReceiptAmount(text);
-  const amountOk =
-    amount !== null && depositError(amount) === null && amount <= DEPOSIT_MAX;
+  const amountOk = amount !== null && depositError(amount) === null && amount <= DEPOSIT_MAX;
 
   const missing: ReceiptCheck["missing"] = [];
   if (!nameOk) missing.push("name");
