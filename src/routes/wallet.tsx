@@ -510,7 +510,7 @@ function WalletPage() {
           <div className="gold-coin" aria-hidden="true">ETB</div>
         </div>
       </section>
-      <Seg items={TABS} value={tab} onChange={setTab} labels={TAB_LABEL} />
+      <Seg items={TABS} value={tab} onChange={setTab} label={(v) => TAB_LABEL[v]} />
       {body}
     </Page>
   );

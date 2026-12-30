@@ -36,15 +36,15 @@ function letters(text: string) {
 function editDistance(a: string, b: string) {
   const dp = Array.from({ length: b.length + 1 }, (_, i) => i);
   for (let i = 1; i <= a.length; i++) {
-    let prev = dp[0];
+    let prev = dp[0]!;
     dp[0] = i;
     for (let j = 1; j <= b.length; j++) {
-      const cur = dp[j];
-      dp[j] = Math.min(dp[j] + 1, dp[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1));
+      const cur = dp[j]!;
+      dp[j] = Math.min(dp[j]! + 1, dp[j - 1]! + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1));
       prev = cur;
     }
   }
-  return dp[b.length];
+  return dp[b.length]!;
 }
 
 /** Accepts OCR splits and tiny character errors in the recipient name. */
@@ -93,7 +93,7 @@ export function parseReceiptAmount(text: string): number | null {
   const labeled =
     /(?:amount|total|transferred|sent|paid|transaction\s*amount|የተላከ|መጠን)[^\dOoIl]{0,24}(?:ETB|Br|Birr)?\s*[:=-]?\s*([0-9OoIl][0-9OoIl,.\s]{0,12})/gi;
   for (const m of text.matchAll(labeled)) {
-    const n = cleanNumber(m[1]);
+    const n = cleanNumber(m[1] ?? "");
     if (n !== null && n >= DEPOSIT_MIN && n <= DEPOSIT_MAX) candidates.push(n);
   }
   const currency =
@@ -102,7 +102,7 @@ export function parseReceiptAmount(text: string): number | null {
     const n = cleanNumber(m[1] ?? m[2] ?? "");
     if (n !== null && n >= DEPOSIT_MIN && n <= DEPOSIT_MAX) candidates.push(n);
   }
-  if (candidates.length) return candidates[0];
+  if (candidates.length) return candidates[0]!;
   return null;
 }
 

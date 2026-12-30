@@ -234,7 +234,7 @@ function Cups({ name, stake, setStake }: GameProps & { stake: number; setStake: 
       setOrder((o) => {
         const n = [...o];
         const [a, b] = [Math.floor(Math.random() * 3), Math.floor(Math.random() * 3)];
-        if (a !== b) [n[a], n[b]] = [n[b], n[a]];
+        if (a !== b) [n[a]!, n[b]!] = [n[b]!, n[a]!];
         return n;
       });
       flips++;
@@ -248,7 +248,7 @@ function Cups({ name, stake, setStake }: GameProps & { stake: number; setStake: 
 
   const pick = (position: number) => {
     if (busy || gold === null || picked !== null) return;
-    const cupIndex = order[position];
+    const cupIndex = order[position]!;
     setPicked(cupIndex);
     const won = cupIndex === gold;
     if (won) {
@@ -482,7 +482,7 @@ function AxumWheel({ name, stake, setStake }: GameProps & { stake: number; setSt
     }, 120);
     window.setTimeout(() => {
       setBusy(false);
-      const m = WHEEL_PAYOUTS[idx];
+      const m = WHEEL_PAYOUTS[idx]!;
       const amount = round2(stake * m);
       if (m > 1) {
         celebrate(amount, `${name} ${m}x`, m >= 3);
@@ -500,7 +500,7 @@ function AxumWheel({ name, stake, setStake }: GameProps & { stake: number; setSt
   ).join(", ");
 
   return (
-    <Simple stake={stake} setStake={setStake} busy={busy} label={hit === null ? `Spin Wheel · ${round2(stake * WHEEL_PAYOUTS[10])}x max` : "Spin Again"} onPlay={spin}>
+    <Simple stake={stake} setStake={setStake} busy={busy} label={hit === null ? `Spin Wheel · ${round2(stake * WHEEL_PAYOUTS[10]!)}x max` : "Spin Again"} onPlay={spin}>
       <p className="text-xs font-bold uppercase tracking-widest text-primary">🎡 {name} · 96% RTP</p>
       <div className="relative grid size-64 place-items-center">
         <div
@@ -645,10 +645,10 @@ function Dice({ name, stake, setStake }: GameProps & { stake: number; setStake: 
         ))}
       </div>
       <div className={cn("flex gap-5 py-4 text-7xl drop-shadow-[0_0_16px_rgba(245,197,66,.5)]", busy && "animate-bounce")}>
-        <span>{faces[dice[0] - 1]}</span>
-        <span>{faces[dice[1] - 1]}</span>
+        <span>{faces[dice[0]! - 1]!}</span>
+        <span>{faces[dice[1]! - 1]!}</span>
       </div>
-      <p className="text-2xl font-black gold-text">{dice[0] + dice[1]}</p>
+      <p className="text-2xl font-black gold-text">{dice[0]! + dice[1]!}</p>
       <Banner tone={note.includes("won") ? "win" : note.includes("Missed") || note.includes("Seven") ? "lose" : "info"}>{note}</Banner>
     </Simple>
   );
@@ -966,13 +966,13 @@ function Chest({ name, stake, setStake }: GameProps & { stake: number; setStake:
     if (err) return setNote(err);
     setBusy(true);
     setPicked(i);
-    const values = Array.from({ length: 4 }, () => CHEST_PICK(Math.random)).map((n) => CHEST_PAYOUTS[n]);
+    const values = Array.from({ length: 4 }, () => CHEST_PICK(Math.random)).map((n) => CHEST_PAYOUTS[n]!);
     setOutcomes(values);
     sfx.whoosh();
     setNote("Opening chest…");
     window.setTimeout(() => {
       setBusy(false);
-      const m = values[i];
+      const m = values[i]!;
       const amount = round2(stake * m);
       if (m > 1) {
         celebrate(amount, `${name} ${m}x`, m >= 3);
@@ -1099,7 +1099,7 @@ function Slots({ name, stake, setStake }: GameProps & { stake: number; setStake:
     sfx.spin();
     let spins = 0;
     const timer = window.setInterval(() => {
-      setReels([0, 1, 2].map(() => SLOT_SYMBOLS[Math.floor(Math.random() * SLOT_SYMBOLS.length)]));
+      setReels([0, 1, 2].map(() => SLOT_SYMBOLS[Math.floor(Math.random() * SLOT_SYMBOLS.length)]!));
       sfx.tick();
       spins++;
       if (spins >= 12) {

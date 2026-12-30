@@ -64,27 +64,27 @@ export function plinkoDrop(rnd: Rng) {
   let acc = 0;
   let pick = 12;
   for (let k = 0; k < PLINKO_BUCKETS; k++) {
-    acc += PLINKO_WEIGHTS[k];
+    acc += PLINKO_WEIGHTS[k]!;
     if (roll < acc) {
       pick = k;
       break;
     }
   }
-  return { slot, bucket: pick, multiplier: PLINKO_PAYOUTS[pick] };
+  return { slot, bucket: pick, multiplier: PLINKO_PAYOUTS[pick]! };
 }
 
 // Coin Flip, Dice rolls, Cards, Keno, Chest.
 export const rollDie = (rnd: Rng) => 1 + Math.floor(rnd() * 6);
 export function drawCard(rnd: Rng, exclude: number[] = []) {
   const deck = Array.from({ length: 52 }, (_, i) => i).filter((c) => !exclude.includes(c));
-  return deck[Math.floor(rnd() * deck.length)];
+  return deck[Math.floor(rnd() * deck.length)]!;
 }
 export const cardValue = (c: number) => (c % 13) + 2; // 2..14 (Ace high)
 export const cardLabel = (c: number) => {
   const v = cardValue(c);
   const suits = ["♠", "♥", "♦", "♣"];
   const rank = v <= 10 ? String(v) : v === 11 ? "J" : v === 12 ? "Q" : v === 13 ? "K" : "A";
-  return `${rank}${suits[c % 4]}`;
+  return `${rank}${suits[c % 4]!}`;
 };
 /** Higher/lower probability against a visible card. Ties lose. */
 export function hiLoProbability(card: number, guess: "high" | "low") {
@@ -119,7 +119,7 @@ export function kenoDraw(rnd: Rng, picks: number[]) {
   }
   const drawn = pool.slice(0, KENO_DRAWN);
   const hits = picks.filter((n) => drawn.includes(n)).length;
-  return { drawn, hits, multiplier: KENO_PAYOUTS[hits] };
+  return { drawn, hits, multiplier: KENO_PAYOUTS[hits]! };
 }
 
 // Treasure Chest: 4 chests, one empty, payouts scaled to 96%.
@@ -136,7 +136,7 @@ for (let a = 0; a < 7; a++)
   for (let b = 0; b < 7; b++)
     for (let c = 0; c < 7; c++) {
       if (a === b && b === c) {
-        slotComboBase.push(slotTriplePay[a]);
+        slotComboBase.push(slotTriplePay[a]!);
       } else if (a === b || b === c || a === c) {
         const pair = a === b ? a : b === c ? b : a;
         slotComboBase.push(pair === 0 ? 2.5 : 0.8);
@@ -150,7 +150,7 @@ const slotMean =
     for (let a = 0; a < 7; a++)
       for (let b = 0; b < 7; b++)
         for (let c = 0; c < 7; c++) {
-          const w = SLOT_WEIGHTS[a] * SLOT_WEIGHTS[b] * SLOT_WEIGHTS[c];
+          const w = SLOT_WEIGHTS[a]! * SLOT_WEIGHTS[b]! * SLOT_WEIGHTS[c]!;
           total += (w * slotComboBase[idx++]) / slotWeightsSum ** 3;
           weightSum++;
         }
@@ -163,14 +163,14 @@ export function slotsSpin(rnd: Rng) {
   const pickSymbol = () => {
     let roll = rnd() * slotWeightsSum;
     for (let i = 0; i < 7; i++) {
-      roll -= SLOT_WEIGHTS[i];
+      roll -= SLOT_WEIGHTS[i]!;
       if (roll < 0) return i;
     }
     return 6;
   };
   const reels = [pickSymbol(), pickSymbol(), pickSymbol()];
   const idx = reels[0] * 49 + reels[1] * 7 + reels[2];
-  return { reels, multiplier: SLOT_PAYOUT_TABLE[idx], symbols: reels.map((i) => SLOT_SYMBOLS[i]) };
+  return { reels, multiplier: SLOT_PAYOUT_TABLE[idx]!, symbols: reels.map((i) => SLOT_SYMBOLS[i]!) };
 }
 
 /** Monte Carlo RTP estimator used by tests. */
