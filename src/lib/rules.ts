@@ -15,23 +15,27 @@ export const TELEGRAM_GROUP = "https://t.me/433betting";
 export const TELEGRAM_CHANNEL = "https://t.me/433bet_official";
 /** Official accounts players send deposits to. */
 export const RECEIVING_ACCOUNTS = [
-  { method: "Telebirr", bank: "Telebirr", number: "0913949113", name: "Kalab Alelegn" },
-  { method: "Telebirr", bank: "Telebirr", number: "0961997818", name: "Tizita Tesema" },
+  {
+    method: "Telebirr",
+    bank: "Telebirr",
+    number: "0900071005",
+    name: "Kalab Alelegn",
+  },
+  {
+    method: "M-Pesa",
+    bank: "M-Pesa",
+    number: "0704648088",
+    name: "Kalab Alelegn",
+  },
   {
     method: "CBE",
     bank: "Commercial Bank of Ethiopia (CBE)",
     number: "1000547830974",
     name: "Kalab Alelegn",
   },
-  {
-    method: "Bank of Abyssinia",
-    bank: "Bank of Abyssinia",
-    number: "144898238",
-    name: "Kalab Alelegn",
-  },
 ] as const;
 export const PASSWORD_MIN = 6;
-export const PAYMENT_METHODS = ["Telebirr", "CBE", "Bank of Abyssinia"] as const;
+export const PAYMENT_METHODS = ["Telebirr", "M-Pesa", "CBE"] as const;
 export const METHODS = ["Telebirr", "CBE Birr", "Chapa", "Amole", "M-Pesa"] as const;
 export const PROMO_CODES: Record<string, number> = { "433WIN": 50, BUNA25: 25, SELAM10: 10 };
 
