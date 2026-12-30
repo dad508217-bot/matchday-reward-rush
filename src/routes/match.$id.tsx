@@ -46,6 +46,9 @@ function MatchPage() {
   const t = useT();
   const { matches } = useFootball();
   const loaderData = Route.useLoaderData();
+  const ls = useApp((s) => s.live[id]);
+  const favTeams = useApp((s) => s.favTeams);
+  const [tab, setTab] = useState("1X2");
   const found = matches.find((x) => x.id === id);
   if (!found)
     return (
@@ -73,9 +76,6 @@ function MatchPage() {
           ],
         }
       : found;
-  const ls = useApp((s) => s.live[id]);
-  const favTeams = useApp((s) => s.favTeams);
-  const [tab, setTab] = useState("1X2");
   const markets = getMarkets(m).filter((x) => x.tab === tab);
   const ft = m.completed || ls?.status === "ft";
   return (

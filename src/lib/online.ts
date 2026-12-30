@@ -107,12 +107,13 @@ export async function syncOnlineAccount(account: User) {
     accountError: null,
   });
   try {
-    let { data: profileData, error: profileError } = await supabase
+    const { data: profileDataInitial, error: profileError } = await supabase
       .from("profiles")
       .select("id,email,phone,balance,free_bet")
       .eq("id", account.id)
       .maybeSingle();
     if (profileError) throw profileError;
+    let profileData = profileDataInitial;
     if (!profileData) {
       const { error } = await supabase.from("profiles").insert({
         id: account.id,
