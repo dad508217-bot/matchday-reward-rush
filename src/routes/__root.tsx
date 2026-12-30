@@ -20,6 +20,7 @@ import {
   SlipSheet,
   Toasts,
 } from "../components/app/Shell";
+import { WinCelebration } from "../components/app/WinCelebration";
 import { LoginModal } from "../components/app/LoginModal";
 import { useEngine } from "../lib/engine";
 import { useOnlineAccount } from "../lib/online";
@@ -167,6 +168,7 @@ function RootComponent() {
         <SearchModal />
         <NotifPanel />
         <Toasts />
+        <WinCelebration />
       </div>
     </QueryClientProvider>
   );

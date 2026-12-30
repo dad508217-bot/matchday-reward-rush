@@ -17,7 +17,14 @@ import {
 import { useState } from "react";
 import { GAMES, LEAGUES, TEAMS, matchTitle } from "@/lib/data";
 import { useT } from "@/lib/i18n";
-import { TELEGRAM_GROUP, fmt, slipTotals } from "@/lib/rules";
+import {
+  GAME_MAX,
+  GAME_MIN,
+  TELEGRAM_GROUP,
+  clampStake,
+  fmt,
+  slipTotals,
+} from "@/lib/rules";
 import { placeOnlineBet } from "@/lib/online";
 import { footballMatches, footballQueryOptions } from "@/lib/football";
 import { useApp, type Sel } from "@/lib/store";
@@ -179,7 +186,8 @@ export function SlipSheet() {
   const [code, setCode] = useState("");
   const [made, setMade] = useState("");
   const [placing, setPlacing] = useState(false);
-  const st = Number(stake) || 0;
+  const st = clampStake(Number(stake) || 0);
+  const nudgeStake = (dir: 1 | -1) => setStake(String(clampStake(st + dir * 10)));
   const tot = slipTotals(
     st,
     slip.map((s) => s.odd),
@@ -284,31 +292,73 @@ export function SlipSheet() {
                 </span>
               </button>
             )}
-            <div className="rounded-lg border bg-card p-3">
+            <div className="rounded-lg border border-gold/30 bg-card bg-card-grad p-3">
               <div className="flex items-center gap-2">
                 <label htmlFor="slip-stake" className="text-sm text-muted-foreground">
                   {t("Stake")} (ETB)
                 </label>
-                <input
-                  id="slip-stake"
-                  inputMode="decimal"
-                  value={stake}
-                  onChange={(e) => setStake(e.target.value.replace(/[^\d.]/g, ""))}
-                  className={inputCls + " ml-auto w-32 text-right font-bold"}
-                />
+                <div className="ml-auto flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    aria-label="Decrease stake"
+                    disabled={st <= GAME_MIN}
+                    onClick={() => nudgeStake(-1)}
+                    className="tap grid size-11 place-items-center rounded-lg border border-gold/40 bg-secondary text-lg font-black text-gold disabled:opacity-40"
+                  >
+                    −
+                  </button>
+                  <input
+                    id="slip-stake"
+                    inputMode="numeric"
+                    value={stake}
+                    onChange={(e) => setStake(e.target.value.replace(/[^\d]/g, ""))}
+                    onBlur={() => setStake(String(st))}
+                    className={inputCls + " w-24 text-center font-bold"}
+                  />
+                  <button
+                    type="button"
+                    aria-label="Increase stake"
+                    disabled={st >= GAME_MAX}
+                    onClick={() => nudgeStake(1)}
+                    className="tap grid size-11 place-items-center rounded-lg border border-gold/40 bg-secondary text-lg font-black text-gold disabled:opacity-40"
+                  >
+                    +
+                  </button>
+                </div>
               </div>
-              <div className="mt-2 grid grid-cols-4 gap-2">
-                {[50, 100, 500, 1000].map((v) => (
+              <div className="mt-2 grid grid-cols-5 gap-1.5">
+                {[10, 50, 100, 500].map((v) => (
                   <button
                     key={v}
                     type="button"
                     onClick={() => setStake(String(v))}
-                    className="tap h-10 rounded-md border bg-surface text-sm font-semibold"
+                    className={cn(
+                      "tap h-10 rounded-md border bg-surface text-sm font-semibold",
+                      st === v && "border-primary text-primary shadow-neon",
+                    )}
                   >
                     {v}
                   </button>
                 ))}
+                <button
+                  type="button"
+                  onClick={() =>
+                    setStake(
+                      String(
+                        clampStake(
+                          Math.min(GAME_MAX, Math.floor(useApp.getState().balance || GAME_MAX)),
+                        ),
+                      ),
+                    )
+                  }
+                  className="tap h-10 rounded-md border border-gold/60 bg-gold/10 text-sm font-black text-gold"
+                >
+                  MAX
+                </button>
               </div>
+              <p className="mt-1.5 text-center text-[11px] text-muted-foreground">
+                Min {GAME_MIN} ETB · −/+ 10 ETB · Max {fmt(GAME_MAX)} ETB
+              </p>
               {freeBet > 0 && (
                 <label className="mt-3 flex h-11 items-center gap-2 text-sm">
                   <input
