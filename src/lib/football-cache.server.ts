@@ -17,17 +17,26 @@ export async function readFootballCache(io: CacheIO): Promise<FootballResponse> 
     const claim = await io.claim();
     previous = claim.snapshot;
     if (!claim.token) {
-      return { matches: previous?.matches ?? [], updatedAt: previous?.updatedAt ?? "", settled: 0,
-        error: previous ? null : "Football data is awaiting its next refresh.", settlementError: null };
+      return {
+        matches: previous?.matches ?? [],
+        updatedAt: previous?.updatedAt ?? "",
+        settled: 0,
+        error: previous ? null : "Football data is awaiting its next refresh.",
+        settlementError: null,
+      };
     }
     const saved = await io.complete(claim.token, await io.fetch());
     return { ...saved, error: null, settlementError: null };
   } catch {
     // Never bypass unavailable storage with a direct provider request. A failed
     // attempt keeps the two-hour reservation, including when the quota is empty.
-    return { matches: previous?.matches ?? [], updatedAt: previous?.updatedAt ?? "", settled: 0,
+    return {
+      matches: previous?.matches ?? [],
+      updatedAt: previous?.updatedAt ?? "",
+      settled: 0,
       error: "Football refresh is temporarily unavailable; saved data is shown when available.",
-      settlementError: "Automatic settlement is awaiting the next successful refresh." };
+      settlementError: "Automatic settlement is awaiting the next successful refresh.",
+    };
   }
 }
 
@@ -45,10 +54,17 @@ export async function getStoredFootball(): Promise<FootballResponse> {
     },
     complete: async (token, matches) => {
       const { data, error } = await cacheClient().rpc("complete_football_refresh", {
-        p_token: token, p_matches: matches, p_rows: matches.map((m) => ({
-          id: m.id, sport_key: m.sportKey, home_team: m.home, away_team: m.away,
-          commence_time: m.commenceTime, home_score: m.score?.home ?? null,
-          away_score: m.score?.away ?? null, completed: m.score?.completed ?? false,
+        p_token: token,
+        p_matches: matches,
+        p_rows: matches.map((m) => ({
+          id: m.id,
+          sport_key: m.sportKey,
+          home_team: m.home,
+          away_team: m.away,
+          commence_time: m.commenceTime,
+          home_score: m.score?.home ?? null,
+          away_score: m.score?.away ?? null,
+          completed: m.score?.completed ?? false,
           odds: { h2h: m.h2h, totals: m.totals, btts: m.btts },
         })),
       });

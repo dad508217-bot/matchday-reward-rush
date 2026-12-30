@@ -9,14 +9,23 @@ const enabled = () => typeof window !== "undefined" && useApp.getState().sound;
 /** Creates or resumes the audio context. Call from a tap so the browser allows sound. */
 export function unlockSound() {
   if (typeof window === "undefined") return null;
-  const C = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  const C =
+    window.AudioContext ??
+    (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
   if (!C) return null;
   ctx ??= new C();
   if (ctx.state === "suspended") void ctx.resume();
   return ctx;
 }
 
-function tone(freq: number, dur: number, type: OscillatorType, vol: number, delay = 0, slideTo?: number) {
+function tone(
+  freq: number,
+  dur: number,
+  type: OscillatorType,
+  vol: number,
+  delay = 0,
+  slideTo?: number,
+) {
   if (!enabled() || !ctx) return;
   const t = ctx.currentTime + delay;
   const osc = ctx.createOscillator();
@@ -44,7 +53,9 @@ export const sfx = {
   },
   win() {
     unlockSound();
-    [523, 659, 784, 1047].forEach((f, i) => tone(f, i === 3 ? 0.45 : 0.14, "triangle", 0.13, i * 0.12));
+    [523, 659, 784, 1047].forEach((f, i) =>
+      tone(f, i === 3 ? 0.45 : 0.14, "triangle", 0.13, i * 0.12),
+    );
   },
   crash() {
     if (!enabled() || !ctx) return;
@@ -84,7 +95,11 @@ export const sfx = {
   },
   engineSet(mult: number) {
     if (!engine || !ctx) return;
-    engine.osc.frequency.setTargetAtTime(70 + Math.log(Math.max(1, mult)) * 110, ctx.currentTime, 0.08);
+    engine.osc.frequency.setTargetAtTime(
+      70 + Math.log(Math.max(1, mult)) * 110,
+      ctx.currentTime,
+      0.08,
+    );
   },
   engineStop() {
     if (!engine || !ctx) return;

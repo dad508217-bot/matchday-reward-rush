@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { betStakeError, bonusPct, boostOdd, clampStake, depositError, withdrawError, PROMO_CODES, validPhone } from "@/lib/rules";
+import {
+  betStakeError,
+  bonusPct,
+  boostOdd,
+  clampStake,
+  depositError,
+  withdrawError,
+  PROMO_CODES,
+  validPhone,
+} from "@/lib/rules";
 import { judge } from "@/lib/data";
 
 describe("4-3-3 BET rules", () => {

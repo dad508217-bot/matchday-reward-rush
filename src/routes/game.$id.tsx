@@ -11,10 +11,24 @@ export const Route = createFileRoute("/game/$id")({
     if (!g) throw notFound();
     return { name: g.name };
   },
-  head: ({ loaderData }) => seo(loaderData?.name ?? "Game", `Play ${loaderData?.name ?? "games"} full screen on 4-3-3 BET with stakes from 10 to 5,000 ETB.`),
+  head: ({ loaderData }) =>
+    seo(
+      loaderData?.name ?? "Game",
+      `Play ${loaderData?.name ?? "games"} full screen on 4-3-3 BET with stakes from 10 to 5,000 ETB.`,
+    ),
   component: GamePage,
-  notFoundComponent: () => <div className="p-6 text-center"><p className="mb-4 text-muted-foreground">Game not found.</p><BackButton /></div>,
-  errorComponent: () => <div className="p-6 text-center"><p className="mb-4 text-muted-foreground">This game could not be loaded.</p><BackButton /></div>,
+  notFoundComponent: () => (
+    <div className="p-6 text-center">
+      <p className="mb-4 text-muted-foreground">Game not found.</p>
+      <BackButton />
+    </div>
+  ),
+  errorComponent: () => (
+    <div className="p-6 text-center">
+      <p className="mb-4 text-muted-foreground">This game could not be loaded.</p>
+      <BackButton />
+    </div>
+  ),
 });
 
 function GamePage() {

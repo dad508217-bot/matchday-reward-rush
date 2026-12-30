@@ -12,7 +12,14 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { BottomNav, NotifPanel, SearchModal, SlipPill, SlipSheet, Toasts } from "../components/app/Shell";
+import {
+  BottomNav,
+  NotifPanel,
+  SearchModal,
+  SlipPill,
+  SlipSheet,
+  Toasts,
+} from "../components/app/Shell";
 import { LoginModal } from "../components/app/LoginModal";
 import { useEngine } from "../lib/engine";
 import { useOnlineAccount } from "../lib/online";
@@ -91,12 +98,19 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
       { name: "apple-mobile-web-app-title", content: "4-3-3 BET" },
       { title: "4-3-3 BET" },
-      { name: "description", content: "4-3-3 BET: live football odds, bet slip, virtuals and Ethiopian mini-games in ETB." },
+      {
+        name: "description",
+        content:
+          "4-3-3 BET: live football odds, bet slip, virtuals and Ethiopian mini-games in ETB.",
+      },
       { name: "author", content: "KT PLC" },
       { name: "application-name", content: "4-3-3 BET" },
       { property: "og:site_name", content: "4-3-3 BET · KT PLC" },
       { property: "og:title", content: "4-3-3 BET" },
-      { property: "og:description", content: "Live football odds, bet slip, virtuals and Ethiopian mini-games in ETB." },
+      {
+        property: "og:description",
+        content: "Live football odds, bet slip, virtuals and Ethiopian mini-games in ETB.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

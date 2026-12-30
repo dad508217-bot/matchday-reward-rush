@@ -5,7 +5,9 @@ function adminClient() {
   const url = process.env["EXTERNAL_SUPABASE_URL"];
   const serviceKey = process.env["EXTERNAL_SUPABASE_SERVICE_ROLE_KEY"];
   if (!url || !serviceKey) throw new Error("Supabase service access is not configured");
-  return createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
+  return createClient(url, serviceKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
 }
 
 /** Server-only: provider data is stored with the service key, never by browsers. */
@@ -28,18 +30,28 @@ export async function syncFootballMatches(matches: ApiFootballMatch[]): Promise<
 }
 
 /** Refresh scores and settle open tickets without allowing caller-supplied scores. */
-export async function syncFootballResults(results: {
-  id: string; home_score: number; away_score: number; completed: boolean;
-}[]): Promise<number> {
+export async function syncFootballResults(
+  results: {
+    id: string;
+    home_score: number;
+    away_score: number;
+    completed: boolean;
+  }[],
+): Promise<number> {
   if (!results.length) return 0;
   const { data, error } = await adminClient().rpc("sync_football_results", { p_results: results });
   if (error) throw error;
   return Number(data ?? 0);
 }
 
-export async function syncFootballBtts(eventId: string, btts: { yes: number; no: number }): Promise<void> {
+export async function syncFootballBtts(
+  eventId: string,
+  btts: { yes: number; no: number },
+): Promise<void> {
   const { error } = await adminClient().rpc("sync_football_btts", {
-    p_event_id: eventId, p_yes: btts.yes, p_no: btts.no,
+    p_event_id: eventId,
+    p_yes: btts.yes,
+    p_no: btts.no,
   });
   if (error) throw error;
 }

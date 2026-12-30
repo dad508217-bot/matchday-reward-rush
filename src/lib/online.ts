@@ -4,15 +4,35 @@ import { supabase } from "@/integrations/supabase/client";
 import { betStakeError, depositError, slipTotals, withdrawError } from "./rules";
 import { useApp, type Sel, type Ticket, type Tx } from "./store";
 
-type DbProfile = { id: string; email: string | null; phone: string | null; balance: number | string; free_bet: number | string | null };
+type DbProfile = {
+  id: string;
+  email: string | null;
+  phone: string | null;
+  balance: number | string;
+  free_bet: number | string | null;
+};
 type DbBet = {
-  id: string; ticket_number: string | null; kind: string; stake: number | string; odds: number | string;
-  bonus_pct: number | string | null; potential: number | string; payout: number | string | null;
-  status: string; selections: unknown; free: boolean | null; created_at: string;
+  id: string;
+  ticket_number: string | null;
+  kind: string;
+  stake: number | string;
+  odds: number | string;
+  bonus_pct: number | string | null;
+  potential: number | string;
+  payout: number | string | null;
+  status: string;
+  selections: unknown;
+  free: boolean | null;
+  created_at: string;
 };
 type DbTransaction = {
-  id: string; type: string; amount: number | string; status: string | null; method: string | null;
-  note: string | null; created_at: string;
+  id: string;
+  type: string;
+  amount: number | string;
+  status: string | null;
+  method: string | null;
+  note: string | null;
+  created_at: string;
 };
 
 let syncVersion = 0;
@@ -20,8 +40,10 @@ let syncVersion = 0;
 function message(error: { message: string } | null) {
   if (!error) return null;
   if (error.message.includes("Invalid login credentials")) return "Email or password is incorrect";
-  if (error.message.includes("User already registered")) return "An account already exists for this email";
-  if (error.message.includes("permission denied") || error.message.includes("row-level security")) return "Database access is not configured yet. Run the Supabase setup SQL.";
+  if (error.message.includes("User already registered"))
+    return "An account already exists for this email";
+  if (error.message.includes("permission denied") || error.message.includes("row-level security"))
+    return "Database access is not configured yet. Run the Supabase setup SQL.";
   return error.message;
 }
 
@@ -30,7 +52,7 @@ function betStatus(status: string): Ticket["status"] {
 }
 
 function mapBet(row: DbBet): Ticket {
-  const sels = Array.isArray(row.selections) ? row.selections as Sel[] : [];
+  const sels = Array.isArray(row.selections) ? (row.selections as Sel[]) : [];
   return {
     id: row.ticket_number ?? row.id.slice(0, 8),
     dbId: row.id,
@@ -77,29 +99,61 @@ export function clearOnlineAccount() {
 export async function syncOnlineAccount(account: User) {
   const version = ++syncVersion;
   useApp.setState({
-    user: { id: account.id, email: account.email ?? "", phone: String(account.user_metadata["phone"] ?? "") },
+    user: {
+      id: account.id,
+      email: account.email ?? "",
+      phone: String(account.user_metadata["phone"] ?? ""),
+    },
     accountError: null,
   });
   try {
-    let { data: profileData, error: profileError } = await supabase.from("profiles").select("id,email,phone,balance,free_bet").eq("id", account.id).maybeSingle();
+    let { data: profileData, error: profileError } = await supabase
+      .from("profiles")
+      .select("id,email,phone,balance,free_bet")
+      .eq("id", account.id)
+      .maybeSingle();
     if (profileError) throw profileError;
     if (!profileData) {
-      const { error } = await supabase.from("profiles").insert({ id: account.id, email: account.email ?? "", phone: String(account.user_metadata["phone"] ?? "") });
+      const { error } = await supabase.from("profiles").insert({
+        id: account.id,
+        email: account.email ?? "",
+        phone: String(account.user_metadata["phone"] ?? ""),
+      });
       if (error) throw error;
-      const created = await supabase.from("profiles").select("id,email,phone,balance,free_bet").eq("id", account.id).single();
+      const created = await supabase
+        .from("profiles")
+        .select("id,email,phone,balance,free_bet")
+        .eq("id", account.id)
+        .single();
       if (created.error) throw created.error;
       profileData = created.data;
     }
     const [bets, transactions] = await Promise.all([
-      supabase.from("bets").select("id,ticket_number,kind,stake,odds,bonus_pct,potential,payout,status,selections,free,created_at").eq("user_id", account.id).order("created_at", { ascending: false }).limit(100),
-      supabase.from("transactions").select("id,type,amount,status,method,note,created_at").eq("user_id", account.id).order("created_at", { ascending: false }).limit(200),
+      supabase
+        .from("bets")
+        .select(
+          "id,ticket_number,kind,stake,odds,bonus_pct,potential,payout,status,selections,free,created_at",
+        )
+        .eq("user_id", account.id)
+        .order("created_at", { ascending: false })
+        .limit(100),
+      supabase
+        .from("transactions")
+        .select("id,type,amount,status,method,note,created_at")
+        .eq("user_id", account.id)
+        .order("created_at", { ascending: false })
+        .limit(200),
     ]);
     if (bets.error) throw bets.error;
     if (transactions.error) throw transactions.error;
     if (version !== syncVersion) return;
     const profile = profileData as DbProfile;
     useApp.setState({
-      user: { id: account.id, email: profile.email ?? account.email ?? "", phone: profile.phone ?? "" },
+      user: {
+        id: account.id,
+        email: profile.email ?? account.email ?? "",
+        phone: profile.phone ?? "",
+      },
       balance: Number(profile.balance),
       freeBet: Number(profile.free_bet ?? 0),
       tickets: ((bets.data ?? []) as DbBet[]).map(mapBet),
@@ -132,10 +186,28 @@ export function useOnlineAccount() {
         if (refreshTimer !== undefined) window.clearTimeout(refreshTimer);
         refreshTimer = window.setTimeout(() => void syncOnlineAccount(account), 250);
       };
-      channel = supabase.channel(`account-${account.id}`)
-        .on("postgres_changes", { event: "UPDATE", schema: "public", table: "profiles", filter: `id=eq.${account.id}` }, refresh)
-        .on("postgres_changes", { event: "*", schema: "public", table: "bets", filter: `user_id=eq.${account.id}` }, refresh)
-        .on("postgres_changes", { event: "*", schema: "public", table: "transactions", filter: `user_id=eq.${account.id}` }, refresh)
+      channel = supabase
+        .channel(`account-${account.id}`)
+        .on(
+          "postgres_changes",
+          { event: "UPDATE", schema: "public", table: "profiles", filter: `id=eq.${account.id}` },
+          refresh,
+        )
+        .on(
+          "postgres_changes",
+          { event: "*", schema: "public", table: "bets", filter: `user_id=eq.${account.id}` },
+          refresh,
+        )
+        .on(
+          "postgres_changes",
+          {
+            event: "*",
+            schema: "public",
+            table: "transactions",
+            filter: `user_id=eq.${account.id}`,
+          },
+          refresh,
+        )
         .subscribe((status) => {
           if (status === "SUBSCRIBED") {
             if (wasSubscribed) refresh();
@@ -143,7 +215,9 @@ export function useOnlineAccount() {
           }
         });
     };
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event, session) => {
       if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
       window.setTimeout(() => {
         if (stopped) return;
@@ -168,7 +242,10 @@ export function useOnlineAccount() {
 }
 
 export async function signInOnline(email: string, password: string) {
-  const { error } = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
+  const { error } = await supabase.auth.signInWithPassword({
+    email: email.trim().toLowerCase(),
+    password,
+  });
   return message(error);
 }
 
@@ -188,7 +265,13 @@ export async function signOutOnline() {
   return message(error);
 }
 
-export type BetInput = { stake: number; sels: Sel[]; kind: Ticket["kind"]; free?: boolean; jackpotPotential?: number };
+export type BetInput = {
+  stake: number;
+  sels: Sel[];
+  kind: Ticket["kind"];
+  free?: boolean;
+  jackpotPotential?: number;
+};
 
 export async function placeOnlineBet({ stake, sels, kind, free = false }: BetInput) {
   const account = useApp.getState().user;
@@ -199,7 +282,10 @@ export async function placeOnlineBet({ stake, sels, kind, free = false }: BetInp
   if (!sels.length) return { error: "Add a selection first", ticket: null };
   const invalidStake = betStakeError(stake, useApp.getState().balance, kind, free);
   if (invalidStake) return { error: invalidStake, ticket: null };
-  const totals = slipTotals(stake, sels.map((s) => s.odd));
+  const totals = slipTotals(
+    stake,
+    sels.map((s) => s.odd),
+  );
   const { data, error } = await supabase.rpc("place_bet", {
     p_stake: stake,
     p_kind: kind,
@@ -248,7 +334,11 @@ export async function requestWithdrawal(amount: number, method: string, destinat
   const invalid = withdrawError(amount, useApp.getState().balance);
   if (invalid) return invalid;
   if (destination.trim().length < 9) return "Enter the receiving phone or account number";
-  const { error } = await supabase.rpc("request_withdrawal", { p_amount: amount, p_method: method, p_destination: destination.trim() });
+  const { error } = await supabase.rpc("request_withdrawal", {
+    p_amount: amount,
+    p_method: method,
+    p_destination: destination.trim(),
+  });
   if (error) return message(error);
   await refreshOnlineAccount();
   return null;

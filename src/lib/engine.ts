@@ -20,7 +20,11 @@ export function useEngine() {
       const state = useApp.getState();
       for (const ticket of state.tickets) {
         if (before.get(ticket.id) === "open" && ticket.status === "won") {
-          state.toast("win", "Ticket Won! 🎉", `#${ticket.id} paid ${ticket.payout.toFixed(2)} ETB`);
+          state.toast(
+            "win",
+            "Ticket Won! 🎉",
+            `#${ticket.id} paid ${ticket.payout.toFixed(2)} ETB`,
+          );
           state.notify("Ticket Won!", `#${ticket.id} paid ${ticket.payout.toFixed(2)} ETB`);
         }
       }

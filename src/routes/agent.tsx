@@ -11,7 +11,7 @@ export const Route = createFileRoute("/agent")({
   head: () =>
     seo(
       "Become an Online Agent",
-      "Become an official 4-3-3 BET online agent and earn 25% weekly GGR commission on every player you refer."
+      "Become an official 4-3-3 BET online agent and earn 25% weekly GGR commission on every player you refer.",
     ),
   component: Agent,
 });
@@ -39,7 +39,7 @@ function Agent() {
     if (floatPlan > 0) {
       if (s.user && s.balance < floatPlan) {
         return setErr(
-          `You need ${fmt(floatPlan)} ETB in your wallet for initial float. Your balance is ${fmt(s.balance)} ETB.`
+          `You need ${fmt(floatPlan)} ETB in your wallet for initial float. Your balance is ${fmt(s.balance)} ETB.`,
         );
       }
       const e = s.spend(floatPlan, "Transfer", `Online Agent float deposit via ${method}`);
@@ -51,7 +51,7 @@ function Agent() {
     useApp.setState({ agent: true });
     s.notify(
       "Online Agent application received",
-      `Your Promo Code is ${generatedCode}. Our team will verify your Telegram within 24 hours.`
+      `Your Promo Code is ${generatedCode}. Our team will verify your Telegram within 24 hours.`,
     );
   };
 
@@ -85,7 +85,8 @@ function Agent() {
       {agent ? (
         <div role="status" className="space-y-3 rounded-xl border border-primary p-4 text-center">
           <p className="font-bold text-primary">
-            ✅ Online Agent application received! Our team will contact you on Telegram within 24 hours.
+            ✅ Online Agent application received! Our team will contact you on Telegram within 24
+            hours.
           </p>
           {promoCode && (
             <div className="rounded-lg bg-surface p-3">
@@ -165,7 +166,7 @@ function Agent() {
                   onClick={() => setMethod(m)}
                   className={cn(
                     "tap h-12 rounded-lg border text-sm font-bold last:odd:col-span-2",
-                    method === m ? "border-primary bg-primary/15 text-primary" : "bg-surface"
+                    method === m ? "border-primary bg-primary/15 text-primary" : "bg-surface",
                   )}
                 >
                   {m}

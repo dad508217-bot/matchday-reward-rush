@@ -1,6 +1,19 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Bell, CirclePlus, Copy, Home, Radio, ReceiptText, Search, Spade, Trash2, User, Wallet, X } from "lucide-react";
+import {
+  Bell,
+  CirclePlus,
+  Copy,
+  Home,
+  Radio,
+  ReceiptText,
+  Search,
+  Spade,
+  Trash2,
+  User,
+  Wallet,
+  X,
+} from "lucide-react";
 import { useState } from "react";
 import { GAMES, LEAGUES, TEAMS, matchTitle } from "@/lib/data";
 import { useT } from "@/lib/i18n";
@@ -13,8 +26,14 @@ import { Sheet, SoundToggle, TelegramIcon, btnGhost, btnPrimary, inputCls, useFo
 
 export function Logo() {
   return (
-    <Link to="/" aria-label="4-3-3 BET home" className="flex shrink-0 flex-col items-center whitespace-nowrap leading-none">
-      <span className="neon-text text-[2rem] font-black min-[400px]:text-[2.6rem] italic tracking-tighter">4-3-3</span>
+    <Link
+      to="/"
+      aria-label="4-3-3 BET home"
+      className="flex shrink-0 flex-col items-center whitespace-nowrap leading-none"
+    >
+      <span className="neon-text text-[2rem] font-black min-[400px]:text-[2.6rem] italic tracking-tighter">
+        4-3-3
+      </span>
       <span className="gold-text -mt-0.5 text-sm font-black tracking-[0.4em]">BET</span>
     </Link>
   );
@@ -31,31 +50,61 @@ export function TopBar() {
       <Logo />
       <div className="flex min-w-0 flex-col items-end gap-1.5">
         <div className="flex h-10 overflow-hidden rounded-lg border bg-secondary">
-          <Link to="/wallet" className="flex min-w-0 items-center gap-1.5 px-2.5 text-sm font-bold tabular-nums">
+          <Link
+            to="/wallet"
+            className="flex min-w-0 items-center gap-1.5 px-2.5 text-sm font-bold tabular-nums"
+          >
             <Wallet className="size-4 shrink-0 text-muted-foreground" />
             <span className="truncate">{fmt(balance)} ETB</span>
           </Link>
-          <Link to="/wallet" className="tap flex items-center gap-1 bg-primary px-3 text-sm font-black text-primary-foreground shadow-neon">
+          <Link
+            to="/wallet"
+            className="tap flex items-center gap-1 bg-primary px-3 text-sm font-black text-primary-foreground shadow-neon"
+          >
             <CirclePlus className="size-4" /> {t("DEPOSIT")}
           </Link>
         </div>
         <div className="flex items-center">
-          <button type="button" onClick={() => useApp.setState({ lang: lang === "en" ? "am" : "en" })} aria-label="Switch language"
-            className="tap mr-1 h-9 shrink-0 rounded-full border bg-card px-2 text-[11px] font-bold">
+          <button
+            type="button"
+            onClick={() => useApp.setState({ lang: lang === "en" ? "am" : "en" })}
+            aria-label="Switch language"
+            className="tap mr-1 h-9 shrink-0 rounded-full border bg-card px-2 text-[11px] font-bold"
+          >
             <span className={lang === "en" ? "text-primary" : "text-muted-foreground"}>EN</span>
             <span className="px-0.5 text-muted-foreground">|</span>
             <span className={lang === "am" ? "text-primary" : "text-muted-foreground"}>አማ</span>
           </button>
           <SoundToggle className="size-9 border-0 bg-transparent" />
-          <a href={TELEGRAM_GROUP} target="_blank" rel="noreferrer" aria-label="Telegram support" className="tap grid size-9 shrink-0 place-items-center rounded-full">
+          <a
+            href={TELEGRAM_GROUP}
+            target="_blank"
+            rel="noreferrer"
+            aria-label="Telegram support"
+            className="tap grid size-9 shrink-0 place-items-center rounded-full"
+          >
             <TelegramIcon className="size-5 text-muted-foreground" />
           </a>
-          <button type="button" aria-label="Search" onClick={() => setUi({ search: true })} className="tap grid size-9 shrink-0 place-items-center rounded-full">
+          <button
+            type="button"
+            aria-label="Search"
+            onClick={() => setUi({ search: true })}
+            className="tap grid size-9 shrink-0 place-items-center rounded-full"
+          >
             <Search className="size-5 text-muted-foreground" />
           </button>
-          <button type="button" aria-label="Notifications" onClick={() => setUi({ notifs: true })} className="tap relative grid size-9 shrink-0 place-items-center rounded-full">
+          <button
+            type="button"
+            aria-label="Notifications"
+            onClick={() => setUi({ notifs: true })}
+            className="tap relative grid size-9 shrink-0 place-items-center rounded-full"
+          >
             <Bell className="size-5 text-muted-foreground" />
-            {unread > 0 && <span className="absolute -right-0.5 -top-0.5 grid min-w-4.5 place-items-center rounded-full bg-live px-1 text-[10px] font-bold leading-[1.125rem]">{unread}</span>}
+            {unread > 0 && (
+              <span className="absolute -right-0.5 -top-0.5 grid min-w-4.5 place-items-center rounded-full bg-live px-1 text-[10px] font-bold leading-[1.125rem]">
+                {unread}
+              </span>
+            )}
           </button>
         </div>
       </div>
@@ -64,18 +113,28 @@ export function TopBar() {
 }
 
 const NAV = [
-  { to: "/", label: "Home", icon: Home }, { to: "/live", label: "Live", icon: Radio }, { to: "/my-bets", label: "My Bets", icon: ReceiptText },
-  { to: "/casino", label: "Casino", icon: Spade }, { to: "/menu", label: "Menu / Profile", icon: User },
+  { to: "/", label: "Home", icon: Home },
+  { to: "/live", label: "Live", icon: Radio },
+  { to: "/my-bets", label: "My Bets", icon: ReceiptText },
+  { to: "/casino", label: "Casino", icon: Spade },
+  { to: "/menu", label: "Menu / Profile", icon: User },
 ] as const;
 
 export function BottomNav() {
   const t = useT();
   return (
-    <nav aria-label="Main" className="safe-b fixed inset-x-0 bottom-0 z-40 mx-auto grid max-w-md grid-cols-5 border-t bg-background/95 backdrop-blur-md">
+    <nav
+      aria-label="Main"
+      className="safe-b fixed inset-x-0 bottom-0 z-40 mx-auto grid max-w-md grid-cols-5 border-t bg-background/95 backdrop-blur-md"
+    >
       {NAV.map((n) => (
-        <Link key={n.to} to={n.to} activeOptions={{ exact: true }}
+        <Link
+          key={n.to}
+          to={n.to}
+          activeOptions={{ exact: true }}
           className="tap flex h-16 flex-col items-center justify-center gap-1 border-t-2 border-transparent text-[11px] text-muted-foreground"
-          activeProps={{ className: "!border-primary !text-primary bg-primary/5" }}>
+          activeProps={{ className: "!border-primary !text-primary bg-primary/5" }}
+        >
           <n.icon className="size-6" />
           <span className="truncate">{t(n.label)}</span>
         </Link>
@@ -93,10 +152,15 @@ export function SlipPill() {
   const total = slip.reduce((a, s) => a * s.odd, 1);
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-[4.75rem] z-40 mx-auto flex max-w-md justify-center px-4">
-      <button type="button" onClick={() => setUi({ slip: true })}
-        className="tap anim-pop pointer-events-auto flex h-12 items-center gap-2 rounded-full border bg-secondary/95 px-5 text-sm font-bold shadow-neon backdrop-blur-md">
+      <button
+        type="button"
+        onClick={() => setUi({ slip: true })}
+        className="tap anim-pop pointer-events-auto flex h-12 items-center gap-2 rounded-full border bg-secondary/95 px-5 text-sm font-bold shadow-neon backdrop-blur-md"
+      >
         {t("BETSLIP")}
-        <span className="grid size-6 place-items-center rounded-full bg-primary text-primary-foreground">{slip.length}</span>
+        <span className="grid size-6 place-items-center rounded-full bg-primary text-primary-foreground">
+          {slip.length}
+        </span>
         <span className="font-normal text-muted-foreground">— {t("Total Odds")}:</span>
         <span className="text-primary tabular-nums">{fo(total)}</span>
       </button>
@@ -116,18 +180,30 @@ export function SlipSheet() {
   const [made, setMade] = useState("");
   const [placing, setPlacing] = useState(false);
   const st = Number(stake) || 0;
-  const tot = slipTotals(st, slip.map((s) => s.odd));
+  const tot = slipTotals(
+    st,
+    slip.map((s) => s.odd),
+  );
   const close = () => useApp.getState().setUi({ slip: false });
   const place = async () => {
     const s = useApp.getState();
     setPlacing(true);
-    const result = await placeOnlineBet({ stake: st, sels: slip, kind: "sport", free: free && freeBet > 0 });
+    const result = await placeOnlineBet({
+      stake: st,
+      sels: slip,
+      kind: "sport",
+      free: free && freeBet > 0,
+    });
     setPlacing(false);
     if (result.error) return s.toast("error", result.error);
     useApp.setState({ slip: [] });
     setMade("");
     close();
-    s.toast("info", "Bet placed ✅", `${result.ticket ? `Ticket #${result.ticket.id} · ` : ""}Stake ${fmt(st)} ETB · Potential win ${fmt(tot.potential)} ETB`);
+    s.toast(
+      "info",
+      "Bet placed ✅",
+      `${result.ticket ? `Ticket #${result.ticket.id} · ` : ""}Stake ${fmt(st)} ETB · Potential win ${fmt(tot.potential)} ETB`,
+    );
   };
   const load = () => {
     const s = useApp.getState();
@@ -147,10 +223,20 @@ export function SlipSheet() {
     <Sheet open={open} onClose={close} title={`${t("Bet Slip")} (${slip.length})`}>
       <div className="space-y-3">
         <div className="flex gap-2">
-          <input aria-label={t("Booking Code")} value={code} onChange={(e) => setCode(e.target.value)} placeholder="#433-892" className={inputCls} />
-          <button type="button" onClick={load} className={btnGhost + " h-12 shrink-0"}>{t("Load")}</button>
+          <input
+            aria-label={t("Booking Code")}
+            value={code}
+            onChange={(e) => setCode(e.target.value)}
+            placeholder="#433-892"
+            className={inputCls}
+          />
+          <button type="button" onClick={load} className={btnGhost + " h-12 shrink-0"}>
+            {t("Load")}
+          </button>
         </div>
-        {!slip.length && <p className="py-8 text-center text-muted-foreground">{t("Your bet slip is empty")}</p>}
+        {!slip.length && (
+          <p className="py-8 text-center text-muted-foreground">{t("Your bet slip is empty")}</p>
+        )}
         {slip.map((s) => (
           <div key={s.key} className="flex items-center gap-2 rounded-lg border bg-card p-3">
             <div className="min-w-0 flex-1">
@@ -158,7 +244,12 @@ export function SlipSheet() {
               <p className="truncate text-xs text-muted-foreground">{s.title}</p>
             </div>
             <span className="font-bold text-primary tabular-nums">{fo(s.odd)}</span>
-            <button type="button" aria-label={`Remove ${s.label}`} onClick={() => useApp.getState().toggleSel(s)} className="tap grid size-10 place-items-center rounded-full text-muted-foreground">
+            <button
+              type="button"
+              aria-label={`Remove ${s.label}`}
+              onClick={() => useApp.getState().toggleSel(s)}
+              className="tap grid size-10 place-items-center rounded-full text-muted-foreground"
+            >
               <X className="size-4" />
             </button>
           </div>
@@ -166,44 +257,105 @@ export function SlipSheet() {
         {slip.length > 0 && (
           <>
             <div className="flex items-center justify-between gap-2">
-              <button type="button" onClick={gen} className={btnGhost}>{t("Generate Booking Code")}</button>
-              <button type="button" onClick={() => useApp.setState({ slip: [] })} aria-label="Clear slip" className="tap grid size-11 place-items-center rounded-lg border text-muted-foreground">
+              <button type="button" onClick={gen} className={btnGhost}>
+                {t("Generate Booking Code")}
+              </button>
+              <button
+                type="button"
+                onClick={() => useApp.setState({ slip: [] })}
+                aria-label="Clear slip"
+                className="tap grid size-11 place-items-center rounded-lg border text-muted-foreground"
+              >
                 <Trash2 className="size-4" />
               </button>
             </div>
             {made && (
-              <button type="button" onClick={() => { void navigator.clipboard?.writeText(made); useApp.getState().toast("info", "Booking code copied", made); }}
-                className="tap flex w-full items-center justify-between rounded-lg border border-dashed border-gold bg-gold/10 px-4 py-3">
+              <button
+                type="button"
+                onClick={() => {
+                  void navigator.clipboard?.writeText(made);
+                  useApp.getState().toast("info", "Booking code copied", made);
+                }}
+                className="tap flex w-full items-center justify-between rounded-lg border border-dashed border-gold bg-gold/10 px-4 py-3"
+              >
                 <span className="text-sm text-muted-foreground">{t("Booking Code")}</span>
-                <span className="flex items-center gap-2 text-lg font-black text-gold">{made} <Copy className="size-4" /></span>
+                <span className="flex items-center gap-2 text-lg font-black text-gold">
+                  {made} <Copy className="size-4" />
+                </span>
               </button>
             )}
             <div className="rounded-lg border bg-card p-3">
               <div className="flex items-center gap-2">
-                <label htmlFor="slip-stake" className="text-sm text-muted-foreground">{t("Stake")} (ETB)</label>
-                <input id="slip-stake" inputMode="decimal" value={stake} onChange={(e) => setStake(e.target.value.replace(/[^\d.]/g, ""))} className={inputCls + " ml-auto w-32 text-right font-bold"} />
+                <label htmlFor="slip-stake" className="text-sm text-muted-foreground">
+                  {t("Stake")} (ETB)
+                </label>
+                <input
+                  id="slip-stake"
+                  inputMode="decimal"
+                  value={stake}
+                  onChange={(e) => setStake(e.target.value.replace(/[^\d.]/g, ""))}
+                  className={inputCls + " ml-auto w-32 text-right font-bold"}
+                />
               </div>
               <div className="mt-2 grid grid-cols-4 gap-2">
                 {[50, 100, 500, 1000].map((v) => (
-                  <button key={v} type="button" onClick={() => setStake(String(v))} className="tap h-10 rounded-md border bg-surface text-sm font-semibold">{v}</button>
+                  <button
+                    key={v}
+                    type="button"
+                    onClick={() => setStake(String(v))}
+                    className="tap h-10 rounded-md border bg-surface text-sm font-semibold"
+                  >
+                    {v}
+                  </button>
                 ))}
               </div>
               {freeBet > 0 && (
                 <label className="mt-3 flex h-11 items-center gap-2 text-sm">
-                  <input type="checkbox" checked={free} onChange={(e) => setFree(e.target.checked)} className="size-5 accent-primary" />
+                  <input
+                    type="checkbox"
+                    checked={free}
+                    onChange={(e) => setFree(e.target.checked)}
+                    className="size-5 accent-primary"
+                  />
                   {t("Free Bet")}: <b className="text-gold">{fmt(freeBet)} ETB</b>
                 </label>
               )}
             </div>
             <dl className="space-y-1.5 text-sm">
-              <div className="flex justify-between"><dt className="text-muted-foreground">{t("Total Odds")}</dt><dd className="font-bold tabular-nums">{fo(tot.total)}</dd></div>
               <div className="flex justify-between">
-                <dt className="text-muted-foreground">{t("Multi-Bet Bonus")} {tot.pct ? `(+${tot.pct}%)` : ""}</dt>
-                <dd className={cn("font-bold tabular-nums", tot.pct ? "text-gold" : "text-muted-foreground")}>{tot.pct ? `+${fmt(tot.bonus)} ETB` : slip.length < 3 ? `${3 - slip.length} more for +10%` : "—"}</dd>
+                <dt className="text-muted-foreground">{t("Total Odds")}</dt>
+                <dd className="font-bold tabular-nums">{fo(tot.total)}</dd>
               </div>
-              <div className="flex justify-between text-base"><dt>{t("Potential Win")}</dt><dd className="font-black text-primary tabular-nums">{fmt(tot.potential)} ETB</dd></div>
+              <div className="flex justify-between">
+                <dt className="text-muted-foreground">
+                  {t("Multi-Bet Bonus")} {tot.pct ? `(+${tot.pct}%)` : ""}
+                </dt>
+                <dd
+                  className={cn(
+                    "font-bold tabular-nums",
+                    tot.pct ? "text-gold" : "text-muted-foreground",
+                  )}
+                >
+                  {tot.pct
+                    ? `+${fmt(tot.bonus)} ETB`
+                    : slip.length < 3
+                      ? `${3 - slip.length} more for +10%`
+                      : "—"}
+                </dd>
+              </div>
+              <div className="flex justify-between text-base">
+                <dt>{t("Potential Win")}</dt>
+                <dd className="font-black text-primary tabular-nums">{fmt(tot.potential)} ETB</dd>
+              </div>
             </dl>
-            <button type="button" disabled={placing} onClick={() => void place()} className={btnPrimary + " w-full"}>{placing ? t("Please wait…") : t("PLACE BET")}</button>
+            <button
+              type="button"
+              disabled={placing}
+              onClick={() => void place()}
+              className={btnPrimary + " w-full"}
+            >
+              {placing ? t("Please wait…") : t("PLACE BET")}
+            </button>
           </>
         )}
       </div>
@@ -214,12 +366,31 @@ export function SlipSheet() {
 export function Toasts() {
   const toasts = useApp((s) => s.toasts);
   return (
-    <div aria-live="polite" className="pointer-events-none fixed inset-x-0 top-3 z-[70] mx-auto flex max-w-md flex-col gap-2 px-3">
+    <div
+      aria-live="polite"
+      className="pointer-events-none fixed inset-x-0 top-3 z-[70] mx-auto flex max-w-md flex-col gap-2 px-3"
+    >
       {toasts.map((t) => (
-        <div key={t.id} role="status"
-          className={cn("anim-pop pointer-events-auto rounded-xl border bg-popover/95 px-4 py-3 shadow-lg backdrop-blur-md",
-            t.kind === "goal" && "border-primary shadow-neon", t.kind === "win" && "border-gold shadow-gold", t.kind === "error" && "border-destructive")}>
-          <p className={cn("text-sm font-bold", t.kind === "goal" && "text-primary", t.kind === "win" && "text-gold", t.kind === "error" && "text-destructive")}>{t.title}</p>
+        <div
+          key={t.id}
+          role="status"
+          className={cn(
+            "anim-pop pointer-events-auto rounded-xl border bg-popover/95 px-4 py-3 shadow-lg backdrop-blur-md",
+            t.kind === "goal" && "border-primary shadow-neon",
+            t.kind === "win" && "border-gold shadow-gold",
+            t.kind === "error" && "border-destructive",
+          )}
+        >
+          <p
+            className={cn(
+              "text-sm font-bold",
+              t.kind === "goal" && "text-primary",
+              t.kind === "win" && "text-gold",
+              t.kind === "error" && "text-destructive",
+            )}
+          >
+            {t.title}
+          </p>
           {t.body && <p className="mt-0.5 text-xs text-muted-foreground">{t.body}</p>}
         </div>
       ))}
@@ -235,41 +406,89 @@ export function SearchModal() {
   const football = useQuery(footballQueryOptions);
   const availableMatches = football.data ? footballMatches(football.data) : [];
   const [q, setQ] = useState("");
-  const close = () => { useApp.getState().setUi({ search: false }); setQ(""); };
+  const close = () => {
+    useApp.getState().setUi({ search: false });
+    setQ("");
+  };
   const k = q.trim().toLowerCase();
   const has = (s: string) => s.toLowerCase().includes(k);
   const teams = k ? TEAMS.filter((x) => has(x.name)).slice(0, 6) : [];
   const leagues = k ? LEAGUES.filter((x) => has(x.name) || has(x.short)) : [];
   const games = k ? GAMES.filter((x) => has(x.name)) : [];
-  const matches = k ? availableMatches.filter((m) => has(matchTitle(m)) || leagues.some((l) => l.id === m.league)).slice(0, 8) : [];
+  const matches = k
+    ? availableMatches
+        .filter((m) => has(matchTitle(m)) || leagues.some((l) => l.id === m.league))
+        .slice(0, 8)
+    : [];
   const found = k.length > 2 ? Object.keys(codes).filter((c) => has(c)) : [];
-  const row = "tap flex min-h-12 w-full items-center gap-2 rounded-lg border bg-card px-3 text-left text-sm";
-  const go = (fn: () => void) => () => { close(); fn(); };
+  const row =
+    "tap flex min-h-12 w-full items-center gap-2 rounded-lg border bg-card px-3 text-left text-sm";
+  const go = (fn: () => void) => () => {
+    close();
+    fn();
+  };
   const empty = k && !teams.length && !matches.length && !games.length && !found.length;
   return (
     <Sheet open={open} onClose={close} title={t("Search")} full>
       <div className="relative">
         <Search className="pointer-events-none absolute left-3 top-3.5 size-5 text-muted-foreground" />
-        <input autoFocus aria-label={t("Search")} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Real teams, leagues, games, booking codes" className={inputCls + " pl-10"} />
+        <input
+          autoFocus
+          aria-label={t("Search")}
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder="Real teams, leagues, games, booking codes"
+          className={inputCls + " pl-10"}
+        />
       </div>
       <div className="mt-4 space-y-2">
-        {!k && <p className="text-sm text-muted-foreground">Try "Arsenal", "La Liga" or "Jebena".</p>}
+        {!k && (
+          <p className="text-sm text-muted-foreground">Try "Arsenal", "La Liga" or "Jebena".</p>
+        )}
         {empty && <p className="text-sm text-muted-foreground">No results for "{q}".</p>}
         {matches.map((m) => (
-          <button key={m.id} type="button" className={row} onClick={go(() => void nav({ to: "/match/$id", params: { id: m.id } }))}>⚽ <span className="truncate">{matchTitle(m)}</span></button>
+          <button
+            key={m.id}
+            type="button"
+            className={row}
+            onClick={go(() => void nav({ to: "/match/$id", params: { id: m.id } }))}
+          >
+            ⚽ <span className="truncate">{matchTitle(m)}</span>
+          </button>
         ))}
         {teams.map((x) => (
-          <button key={x.id} type="button" className={row} onClick={go(() => void nav({ to: "/club/$id", params: { id: x.id } }))}>🛡️ <span className="truncate">{x.name} · club</span></button>
+          <button
+            key={x.id}
+            type="button"
+            className={row}
+            onClick={go(() => void nav({ to: "/club/$id", params: { id: x.id } }))}
+          >
+            🛡️ <span className="truncate">{x.name} · club</span>
+          </button>
         ))}
         {games.map((g) => (
-          <button key={g.id} type="button" className={row} onClick={go(() => void nav({ to: "/game/$id", params: { id: g.id } }))}>🎮 <span className="truncate">{g.name}</span></button>
+          <button
+            key={g.id}
+            type="button"
+            className={row}
+            onClick={go(() => void nav({ to: "/game/$id", params: { id: g.id } }))}
+          >
+            🎮 <span className="truncate">{g.name}</span>
+          </button>
         ))}
         {found.map((c) => (
-          <button key={c} type="button" className={row} onClick={go(() => {
-            const s = useApp.getState();
-            useApp.setState({ slip: s.codes[c] ?? [] });
-            s.setUi({ slip: true });
-          })}>🎟️ <span className="truncate">Booking code {c}</span></button>
+          <button
+            key={c}
+            type="button"
+            className={row}
+            onClick={go(() => {
+              const s = useApp.getState();
+              useApp.setState({ slip: s.codes[c] ?? [] });
+              s.setUi({ slip: true });
+            })}
+          >
+            🎟️ <span className="truncate">Booking code {c}</span>
+          </button>
         ))}
       </div>
     </Sheet>
@@ -281,18 +500,26 @@ export function NotifPanel() {
   const open = useApp((s) => s.ui.notifs);
   const notifs = useApp((s) => s.notifs);
   const close = () => {
-    useApp.setState((s) => ({ notifs: s.notifs.map((n) => ({ ...n, read: true })), ui: { ...s.ui, notifs: false } }));
+    useApp.setState((s) => ({
+      notifs: s.notifs.map((n) => ({ ...n, read: true })),
+      ui: { ...s.ui, notifs: false },
+    }));
   };
   return (
     <Sheet open={open} onClose={close} title={t("Notifications")}>
       <ul className="space-y-2">
         {notifs.map((n) => (
-          <li key={n.id} className={cn("rounded-lg border bg-card p-3", !n.read && "border-primary/60")}>
+          <li
+            key={n.id}
+            className={cn("rounded-lg border bg-card p-3", !n.read && "border-primary/60")}
+          >
             <p className="text-sm font-bold">{n.title}</p>
             <p className="text-xs text-muted-foreground">{n.body}</p>
           </li>
         ))}
-        {!notifs.length && <li className="py-8 text-center text-muted-foreground">No notifications</li>}
+        {!notifs.length && (
+          <li className="py-8 text-center text-muted-foreground">No notifications</li>
+        )}
       </ul>
     </Sheet>
   );

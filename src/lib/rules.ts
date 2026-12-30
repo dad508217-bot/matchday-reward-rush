@@ -17,8 +17,18 @@ export const TELEGRAM_CHANNEL = "https://t.me/433bet_official";
 export const RECEIVING_ACCOUNTS = [
   { method: "Telebirr", bank: "Telebirr", number: "0913949113", name: "Kalab Alelegn" },
   { method: "Telebirr", bank: "Telebirr", number: "0961997818", name: "Tizita Tesema" },
-  { method: "CBE", bank: "Commercial Bank of Ethiopia (CBE)", number: "1000547830974", name: "Kalab Alelegn" },
-  { method: "Bank of Abyssinia", bank: "Bank of Abyssinia", number: "144898238", name: "Kalab Alelegn" },
+  {
+    method: "CBE",
+    bank: "Commercial Bank of Ethiopia (CBE)",
+    number: "1000547830974",
+    name: "Kalab Alelegn",
+  },
+  {
+    method: "Bank of Abyssinia",
+    bank: "Bank of Abyssinia",
+    number: "144898238",
+    name: "Kalab Alelegn",
+  },
 ] as const;
 export const PASSWORD_MIN = 6;
 export const PAYMENT_METHODS = ["Telebirr", "CBE", "Bank of Abyssinia"] as const;
@@ -47,10 +57,17 @@ export function slipTotals(stake: number, odds: number[]) {
   return { total, pct, bonus, potential: r2(base + bonus) };
 }
 
-export function betStakeError(stake: number, balance: number, kind: "sport" | "virtual" | "jackpot", free = false): string | null {
+export function betStakeError(
+  stake: number,
+  balance: number,
+  kind: "sport" | "virtual" | "jackpot",
+  free = false,
+): string | null {
   if (kind === "virtual") return "Simulated virtual betting has been removed";
-  if (kind === "jackpot" && stake !== JACKPOT_ENTRY) return `Jackpot entry is exactly ${JACKPOT_ENTRY} ETB`;
-  if (kind !== "jackpot" && (!Number.isFinite(stake) || stake < 10)) return "Minimum stake is 10 ETB";
+  if (kind === "jackpot" && stake !== JACKPOT_ENTRY)
+    return `Jackpot entry is exactly ${JACKPOT_ENTRY} ETB`;
+  if (kind !== "jackpot" && (!Number.isFinite(stake) || stake < 10))
+    return "Minimum stake is 10 ETB";
   if (!free && stake > balance) return "Insufficient balance. Please deposit.";
   return null;
 }
@@ -65,20 +82,24 @@ export function depositError(amount: number): string | null {
 export function withdrawError(amount: number, balance: number): string | null {
   if (!Number.isFinite(amount) || amount <= 0) return "Enter an amount";
   if (amount < WITHDRAW_MIN) return `Minimum withdrawal is ${WITHDRAW_MIN} ETB`;
-  if (amount > WITHDRAW_MAX) return `Maximum withdrawal is ${WITHDRAW_MAX.toLocaleString("en-US")} ETB`;
+  if (amount > WITHDRAW_MAX)
+    return `Maximum withdrawal is ${WITHDRAW_MAX.toLocaleString("en-US")} ETB`;
   if (amount > balance) return "Insufficient balance";
   return null;
 }
 
-export const clampStake = (n: number) => Math.min(GAME_MAX, Math.max(GAME_MIN, Math.round(n) || GAME_MIN));
+export const clampStake = (n: number) =>
+  Math.min(GAME_MAX, Math.max(GAME_MIN, Math.round(n) || GAME_MIN));
 
 export const validPhone = (p: string) => /^[79]\d{8}$/.test(p);
 /** Phone check for any country: Ethiopia keeps its 9-digit rule, others take 6-12 digits. */
-export const validIntlPhone = (code: string, p: string) => (code === "251" ? validPhone(p) : /^\d{6,12}$/.test(p));
+export const validIntlPhone = (code: string, p: string) =>
+  code === "251" ? validPhone(p) : /^\d{6,12}$/.test(p);
 export const validEmail = (e: string) => /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(e.trim());
 export const validPassword = (p: string) => p.length >= PASSWORD_MIN;
 /** Account id kept for a phone sign-in: Ethiopian numbers stay as their 9 digits. */
-export const accountId = (code: string, phone: string) => (code === "251" ? phone : `+${code} ${phone}`);
+export const accountId = (code: string, phone: string) =>
+  code === "251" ? phone : `+${code} ${phone}`;
 /** How an account id is shown: older accounts hold only the 9 Ethiopian digits. */
 export const userLabel = (id: string) => (/^\d{9}$/.test(id) ? `+251 ${id}` : id);
 
@@ -115,5 +136,12 @@ export const vipTier = (points: number) => {
   const cur = tiers[i]!;
   const next = tiers[i + 1];
   const progress = next ? (points - cur.min) / (next.min - cur.min) : 1;
-  return { tiers, index: i, name: cur.name, next: next?.name ?? null, nextAt: next?.min ?? cur.min, progress };
+  return {
+    tiers,
+    index: i,
+    name: cur.name,
+    next: next?.name ?? null,
+    nextAt: next?.min ?? cur.min,
+    progress,
+  };
 };
