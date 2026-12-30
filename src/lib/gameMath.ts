@@ -115,7 +115,7 @@ export function kenoDraw(rnd: Rng, picks: number[]) {
   const pool = Array.from({ length: 80 }, (_, i) => i + 1);
   for (let i = pool.length - 1; i > 0; i--) {
     const j = Math.floor(rnd() * (i + 1));
-    [pool[i], pool[j]] = [pool[j], pool[i]];
+    [pool[i]!, pool[j]!] = [pool[j]!, pool[i]!];
   }
   const drawn = pool.slice(0, KENO_DRAWN);
   const hits = picks.filter((n) => drawn.includes(n)).length;
@@ -151,7 +151,7 @@ const slotMean =
       for (let b = 0; b < 7; b++)
         for (let c = 0; c < 7; c++) {
           const w = SLOT_WEIGHTS[a]! * SLOT_WEIGHTS[b]! * SLOT_WEIGHTS[c]!;
-          total += (w * slotComboBase[idx++]) / slotWeightsSum ** 3;
+          total += (w * slotComboBase[idx++]!) / slotWeightsSum ** 3;
           weightSum++;
         }
     return total / weightSum;
@@ -169,7 +169,7 @@ export function slotsSpin(rnd: Rng) {
     return 6;
   };
   const reels = [pickSymbol(), pickSymbol(), pickSymbol()];
-  const idx = reels[0] * 49 + reels[1] * 7 + reels[2];
+  const idx = reels[0]! * 49 + reels[1]! * 7 + reels[2]!;
   return { reels, multiplier: SLOT_PAYOUT_TABLE[idx]!, symbols: reels.map((i) => SLOT_SYMBOLS[i]!) };
 }
 
